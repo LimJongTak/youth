@@ -1,0 +1,221 @@
+@use "../../styles/tokens" as t;
+
+// 좌우 패널은 모바일 컬럼(480px) 양옆 공간이 충분할 때만 보인다.
+.aside {
+	display: none;
+	position: sticky;
+	top: 0;
+	height: 100vh;
+	flex: 1 1 0;
+	max-width: 340px;
+	padding: 0 40px;
+	align-items: center;
+
+	@media (min-width: 1080px) {
+		display: flex;
+	}
+}
+
+.left {
+	justify-content: flex-end;
+}
+
+.right {
+	justify-content: flex-start;
+}
+
+.inner {
+	width: 100%;
+	max-width: 260px;
+	animation: asideIn 0.6s ease both;
+}
+
+.right .inner {
+	animation-delay: 0.1s;
+}
+
+@keyframes asideIn {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+.eyebrow {
+	@include t.eyebrow;
+}
+
+.title {
+	font-size: 1.7rem;
+	line-height: 1.3;
+	letter-spacing: -0.02em;
+	margin: 0 0 14px;
+	color: t.$ink;
+
+	em {
+		font-style: normal;
+		color: t.$accent;
+	}
+}
+
+.desc {
+	font-size: 0.9rem;
+	line-height: 1.6;
+	color: t.$text-mute;
+	margin: 0 0 28px;
+}
+
+.menu {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+
+	button {
+		width: 100%;
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 10px 14px 10px 10px;
+		border: none;
+		border-radius: t.$radius-md;
+		background: rgba(255, 255, 255, 0.6);
+		backdrop-filter: blur(6px);
+		box-shadow: t.$shadow-xs;
+		font: inherit;
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: t.$ink;
+		cursor: pointer;
+		transition:
+			background 0.15s ease,
+			transform 0.15s ease;
+
+		&:hover {
+			background: t.$card;
+			transform: translateX(3px);
+		}
+
+		&.active {
+			background: t.$card;
+			box-shadow: t.$shadow-sm;
+
+			.menuIcon {
+				background: t.$accent;
+				color: #fff;
+			}
+		}
+	}
+}
+
+.menuIcon {
+	width: 34px;
+	height: 34px;
+	border-radius: 10px;
+	display: grid;
+	place-items: center;
+	background: t.$accent-tint;
+	color: t.$accent;
+	font-size: 0.95rem;
+	transition: background 0.15s ease;
+}
+
+.arrow {
+	margin-left: auto;
+	color: t.$text-faint;
+	font-size: 0.75rem;
+}
+
+.mascotCard {
+	position: relative;
+	display: grid;
+	place-items: center;
+	margin-bottom: 20px;
+
+	img {
+		position: relative;
+		width: 180px;
+		height: auto;
+		animation: float 4.5s ease-in-out infinite;
+		filter: drop-shadow(0 14px 20px rgba(47, 45, 44, 0.18));
+	}
+}
+
+.mascotGlow {
+	position: absolute;
+	width: 200px;
+	height: 200px;
+	border-radius: 50%;
+	background: radial-gradient(circle, rgba(232, 180, 143, 0.55), transparent 70%);
+}
+
+@keyframes float {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	50% {
+		transform: translateY(-10px);
+	}
+}
+
+.tip {
+	display: flex;
+	gap: 12px;
+	padding: 16px;
+	border-radius: t.$radius-md;
+	background: rgba(255, 255, 255, 0.7);
+	backdrop-filter: blur(6px);
+	box-shadow: t.$shadow-sm;
+	margin-bottom: 12px;
+
+	strong {
+		display: block;
+		font-size: 0.88rem;
+		margin-bottom: 4px;
+		color: t.$ink;
+	}
+
+	p {
+		margin: 0;
+		font-size: 0.78rem;
+		line-height: 1.5;
+		color: t.$text-mute;
+	}
+}
+
+.tipIcon {
+	flex-shrink: 0;
+	width: 32px;
+	height: 32px;
+	border-radius: 10px;
+	display: grid;
+	place-items: center;
+	background: t.$accent-tint;
+	color: t.$accent;
+}
+
+.contactBtn {
+	@include t.btn;
+	width: 100%;
+	background: t.$ink;
+	color: #fff;
+	font-family: inherit;
+
+	&:hover {
+		background: t.$ink-2;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.inner,
+	.mascotCard img {
+		animation: none;
+	}
+}

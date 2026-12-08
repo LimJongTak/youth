@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { TopBar } from "./TopBar";
 import { BottomNav } from "./BottomNav";
+import { DesktopAsideLeft, DesktopAsideRight } from "./DesktopAside";
 import { HomeHeader } from "../home/HomeHeader";
 import { CourseGrid } from "../home/CourseGrid";
 import { HomeGuide } from "../home/HomeGuide";
@@ -43,6 +44,13 @@ function Shell() {
 
 	return (
 		<div className={styles.shell}>
+			{/* PC 화면에서 모바일 컬럼 양옆을 채우는 장식 배경 */}
+			<div className={styles.backdrop} aria-hidden="true">
+				<span className={styles.orb1} />
+				<span className={styles.orb2} />
+				<span className={styles.orb3} />
+			</div>
+			<DesktopAsideLeft />
 			<div className={styles.app}>
 				{/* 홈은 자체 어두운 헤더를 쓰고, 나머지 화면과 과정 상세는 공통 상단 바 */}
 				{(tab !== "home" || inDetail) && <TopBar />}
@@ -75,6 +83,7 @@ function Shell() {
 				{/* 상세 화면에선 커피앱처럼 하단 탭 대신 구매(신청) 바만 보인다 */}
 				{!inDetail && <BottomNav />}
 			</div>
+			<DesktopAsideRight />
 			<Onboarding />
 		</div>
 	);

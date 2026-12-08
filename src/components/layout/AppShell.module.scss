@@ -5,21 +5,75 @@
 // 기기를 흉내낸 스크린샷이 아니라 보통의 반응형 사이트와 같은 방식.
 // 페이지는 일반적으로 스크롤되며, 여기서 별도 스크롤 컨테이너를 만들지 않는다.
 .shell {
+	position: relative;
 	width: 100%;
 	min-height: 100vh;
-	background: #eeeae7;
+	background: #f1ebe6;
 	display: flex;
 	justify-content: center;
+	align-items: flex-start;
+}
+
+// 모바일 컬럼 바깥(PC 화면 양옆)에만 보이는 장식 배경 — 크림 톤 위에 은은한
+// 도트 패턴과 흐릿한 카라멜 빛 덩어리. 컬럼이 화면을 꽉 채우는 휴대폰에선
+// 어차피 가려져 보이지 않는다.
+.backdrop {
+	position: fixed;
+	inset: 0;
+	overflow: hidden;
+	pointer-events: none;
+	background-image: radial-gradient(rgba(198, 124, 78, 0.14) 1px, transparent 1.4px);
+	background-size: 22px 22px;
+}
+
+.orb1,
+.orb2,
+.orb3 {
+	position: absolute;
+	border-radius: 50%;
+	filter: blur(70px);
+}
+
+.orb1 {
+	width: 520px;
+	height: 520px;
+	top: -160px;
+	left: -140px;
+	background: rgba(232, 180, 143, 0.5);
+}
+
+.orb2 {
+	width: 460px;
+	height: 460px;
+	bottom: -160px;
+	right: -120px;
+	background: rgba(198, 124, 78, 0.28);
+}
+
+.orb3 {
+	width: 300px;
+	height: 300px;
+	top: 40%;
+	right: 18%;
+	background: rgba(255, 255, 255, 0.7);
 }
 
 .app {
 	position: relative;
 	width: 100%;
 	max-width: 480px;
+	flex-shrink: 0;
 	min-height: 100vh;
 	background: t.$bg;
 	display: flex;
 	flex-direction: column;
+
+	// 컬럼이 화면보다 좁아지는 순간부터 배경과 구분되게 그림자를 준다.
+	@media (min-width: 481px) {
+		box-shadow:
+			0 0 0 1px rgba(47, 45, 44, 0.04),
+			0 24px 60px -20px rgba(47, 45, 44, 0.25);
+	}
 }
 
 main {
