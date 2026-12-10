@@ -45,11 +45,7 @@ function Shell() {
 	return (
 		<div className={styles.shell}>
 			{/* PC 화면에서 모바일 컬럼 양옆을 채우는 장식 배경 */}
-			<div className={styles.backdrop} aria-hidden="true">
-				<span className={styles.orb1} />
-				<span className={styles.orb2} />
-				<span className={styles.orb3} />
-			</div>
+			<div className={styles.backdrop} aria-hidden="true" />
 			<DesktopAsideLeft />
 			<div className={styles.app}>
 				{/* 홈은 자체 어두운 헤더를 쓰고, 나머지 화면과 과정 상세는 공통 상단 바 */}

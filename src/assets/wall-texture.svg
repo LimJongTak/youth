@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="720" viewBox="0 0 720 720">
+	<!-- 회벽(미장) 질감: 노이즈를 높이맵으로 삼아 비스듬한 빛을 비춘다. 이음새 없이 반복되도록 stitchTiles. -->
+	<filter id="plaster" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+		<feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="2" seed="11" stitchTiles="stitch" result="broad" />
+		<feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="4" stitchTiles="stitch" result="grain" />
+		<feComposite in="broad" in2="grain" operator="arithmetic" k1="0" k2="0.9" k3="0.15" k4="0" result="height" />
+		<feDiffuseLighting in="height" surfaceScale="3.6" diffuseConstant="1.18" lighting-color="#fbf7f2" result="lit">
+			<feDistantLight azimuth="225" elevation="62" />
+		</feDiffuseLighting>
+	</filter>
+	<rect width="100%" height="100%" filter="url(#plaster)" />
+</svg>

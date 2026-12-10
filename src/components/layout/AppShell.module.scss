@@ -14,48 +14,21 @@
 	align-items: flex-start;
 }
 
-// 모바일 컬럼 바깥(PC 화면 양옆)에만 보이는 장식 배경 — 크림 톤 위에 은은한
-// 도트 패턴과 흐릿한 카라멜 빛 덩어리. 컬럼이 화면을 꽉 채우는 휴대폰에선
-// 어차피 가려져 보이지 않는다.
+// 모바일 컬럼 바깥(PC 화면 양옆)에만 보이는 장식 배경 — 크림빛 회벽(미장) 질감
+// 위에 위쪽에서 은은하게 들어오는 빛과 가장자리 비네팅을 얹어 벽 앞에 앱이
+// 놓인 느낌을 낸다. 컬럼이 화면을 꽉 채우는 휴대폰에선 어차피 가려진다.
 .backdrop {
 	position: fixed;
 	inset: 0;
 	overflow: hidden;
 	pointer-events: none;
-	background-image: radial-gradient(rgba(198, 124, 78, 0.14) 1px, transparent 1.4px);
-	background-size: 22px 22px;
-}
-
-.orb1,
-.orb2,
-.orb3 {
-	position: absolute;
-	border-radius: 50%;
-	filter: blur(70px);
-}
-
-.orb1 {
-	width: 520px;
-	height: 520px;
-	top: -160px;
-	left: -140px;
-	background: rgba(232, 180, 143, 0.5);
-}
-
-.orb2 {
-	width: 460px;
-	height: 460px;
-	bottom: -160px;
-	right: -120px;
-	background: rgba(198, 124, 78, 0.28);
-}
-
-.orb3 {
-	width: 300px;
-	height: 300px;
-	top: 40%;
-	right: 18%;
-	background: rgba(255, 255, 255, 0.7);
+	background-color: #efe8e1;
+	background-image:
+		radial-gradient(ellipse 70% 55% at 50% 0%, rgba(255, 252, 248, 0.75), transparent 70%),
+		radial-gradient(ellipse 120% 90% at 50% 45%, transparent 55%, rgba(120, 92, 70, 0.12) 100%),
+		linear-gradient(rgba(240, 228, 216, 0.35), rgba(240, 228, 216, 0.35)),
+		url("../../assets/wall-texture.svg");
+	background-size: auto, auto, auto, 720px 720px;
 }
 
 .app {
