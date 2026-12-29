@@ -1,440 +1,246 @@
 @use "../../styles/tokens" as t;
-
-.wrap {
-	display: flex;
-	flex-direction: column;
-	gap: 18px;
-}
-
-.toolbar {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	flex-wrap: wrap;
-	gap: 12px;
-}
+@use "../ui/console" as c;
 
 .cohortPicker {
 	display: flex;
 	align-items: center;
-	gap: 8px;
-	font-size: 0.85rem;
-	font-weight: 700;
-
-	select {
-		border: 1px solid t.$border;
-		border-radius: t.$radius-sm;
-		padding: 8px 12px;
-		font-size: 0.85rem;
-		font-family: inherit;
-		background: #fff;
-		color: t.$text;
-	}
-}
-
-.toolbarActions {
-	display: flex;
-	gap: 8px;
-	flex-wrap: wrap;
-}
-
-.actionBtn {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	border: 1px solid t.$border;
-	background: #fff;
-	border-radius: 999px;
-	padding: 8px 16px;
+	gap: 9px;
 	font-size: 0.8rem;
 	font-weight: 700;
-	color: t.$text;
-	cursor: pointer;
-	transition: border-color 0.15s ease, color 0.15s ease;
 
-	&:hover {
-		border-color: t.$ink;
+	span {
+		flex: 0 0 auto;
 	}
 
-	&:disabled {
-		opacity: 0.45;
-		cursor: not-allowed;
+	select {
+		min-width: 180px;
 	}
 }
 
-// --- 엑셀 가져오기 미리보기 ---------------------------------------------
-
-.importPanel {
-	background: t.$card;
-	border: 1px solid t.$border;
-	border-radius: t.$radius-lg;
-	padding: 18px 20px;
-	box-shadow: t.$shadow-sm;
-}
-
-.importHead {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-
-	h4 {
-		margin: 0;
-		font-size: 0.95rem;
-	}
-}
-
-.importErrors {
-	margin: 10px 0 0;
-	padding: 10px 14px;
-	background: #fff8e9;
-	border: 1px solid #ffe1a8;
-	border-radius: t.$radius-sm;
-	color: #7a5c17;
-	font-size: 0.78rem;
-	line-height: 1.7;
-}
-
-.importList {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-	margin-top: 12px;
-	max-height: 260px;
-	overflow-y: auto;
-}
-
-.importRow {
+.split {
 	display: grid;
-	grid-template-columns: 10px 140px 90px 1fr 1fr;
-	align-items: center;
-	gap: 10px;
-	padding: 8px 10px;
-	border-radius: t.$radius-sm;
-	background: t.$bg;
-	font-size: 0.78rem;
-	color: t.$text-mute;
+	grid-template-columns: minmax(0, 1fr) 330px;
+	align-items: start;
+	gap: 16px;
 }
 
-.importColorDot {
-	width: 9px;
-	height: 9px;
-	border-radius: 50%;
-	background: t.$accent;
-}
-
-.importDate {
-	color: t.$ink;
-	font-weight: 700;
-}
-
-.importTitle {
-	color: t.$text;
-	font-weight: 600;
-}
-
-// --- 캘린더 ------------------------------------------------------------
+// --- 달력 ------------------------------------------------------------------
 
 .calendarHead {
 	display: flex;
 	align-items: center;
-	justify-content: center;
-	gap: 18px;
+	gap: 6px;
+	padding: 12px 14px;
 
-	strong {
-		font-size: 1.05rem;
-		min-width: 110px;
+	h2 {
+		min-width: 122px;
+		margin: 0;
+		font-size: 1rem;
 		text-align: center;
+	}
+
+	button:last-child {
+		margin-left: auto;
 	}
 }
 
 .grid {
 	display: grid;
-	grid-template-columns: repeat(7, 1fr);
-	gap: 4px;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	gap: 1px;
+	overflow: hidden;
+	border-top: 1px solid c.$line;
+	border-radius: 0 0 c.$radius-lg c.$radius-lg;
+	background: c.$line;
 }
 
 .weekday {
-	text-align: center;
+	padding: 7px 0;
+	background: #faf9f8;
 	font-size: 0.72rem;
-	font-weight: 800;
-	color: t.$text-faint;
-	padding-bottom: 4px;
+	font-weight: 700;
+	text-align: center;
+	color: c.$mute;
+
+	&:first-child {
+		color: c.$danger;
+	}
 }
 
 .day {
-	position: relative;
-	aspect-ratio: 1;
-	border: 1px solid t.$border;
-	background: t.$card;
-	border-radius: t.$radius-sm;
 	display: flex;
 	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	gap: 2px;
-	font-size: 0.82rem;
+	align-items: stretch;
+	gap: 3px;
+	min-height: 104px;
+	min-width: 0;
+	padding: 6px;
+	border: none;
+	background: #fff;
+	text-align: left;
 	color: t.$text;
 	cursor: pointer;
 
 	&:hover {
-		border-color: t.$ink;
+		background: #fcfaf8;
 	}
+
+	&[aria-pressed="true"] {
+		background: t.$accent-tint;
+		box-shadow: inset 0 0 0 2px c.$primary;
+	}
+
+	&:focus-visible {
+		outline-offset: -3px;
+		border-radius: 0;
+	}
+
+	&[aria-current="date"] .dayNumber {
+		background: c.$primary;
+		color: #fff;
+	}
+}
+
+.dayNumber {
+	display: grid;
+	place-items: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	font-size: 0.76rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
 }
 
 .dayOut {
-	color: t.$text-faint;
-	background: t.$bg;
-}
+	background: #faf9f8;
 
-.daySelected {
-	border-color: t.$accent;
-	background: t.$accent-tint;
-	color: t.$accent-dark;
-	font-weight: 800;
-}
+	.dayNumber {
+		font-weight: 400;
+		color: #98918b;
+	}
 
-.dayCount {
-	font-size: 0.62rem;
-	font-weight: 800;
-	color: #fff;
-	background: t.$accent-dark;
-	border-radius: 999px;
-	min-width: 15px;
-	height: 15px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	padding: 0 3px;
-}
-
-// 그날에 걸쳐 있는 일정마다 점 하나씩(getDayDotColors), 각 일정 고유
-// 색상으로 표시.
-.dayDots {
-	position: absolute;
-	z-index: 1;
-	bottom: 4px;
-	display: flex;
-	gap: 2px;
-}
-
-.dayDot {
-	width: 5px;
-	height: 5px;
-	border-radius: 50%;
-	background: t.$accent;
-	box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8);
-}
-
-// "막대"로 표시하기로 고른 기간 일정 — 이어지는 칸들이 하나로 붙어
-// 보이도록, 그 방향의 칸 바깥(그리드 간격)까지 배경을 늘린다.
-.dayBar {
-	position: absolute;
-	left: 4px;
-	right: 4px;
-	height: 4px;
-	border-radius: 2px;
-	box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8);
-}
-
-.barLeftConnect {
-	left: -2px;
-	border-top-left-radius: 0;
-	border-bottom-left-radius: 0;
-}
-
-.barRightConnect {
-	right: -2px;
-	border-top-right-radius: 0;
-	border-bottom-right-radius: 0;
-}
-
-// --- 선택한 날짜 패널 ---------------------------------------------------
-
-.dayPanel {
-	background: t.$card;
-	border: 1px solid t.$border;
-	border-radius: t.$radius-lg;
-	padding: 16px 18px;
-	box-shadow: t.$shadow-xs;
-}
-
-.dayPanelHead {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 10px;
-
-	h4 {
-		margin: 0;
-		font-size: 0.92rem;
+	.chip {
+		opacity: 0.55;
 	}
 }
 
-.addDayBtn {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	border: none;
-	background: t.$ink;
-	color: #fff;
-	border-radius: 999px;
-	padding: 7px 14px;
-	font-size: 0.76rem;
-	font-weight: 700;
-	cursor: pointer;
+.chip {
+	overflow: hidden;
+	padding: 1px 5px;
+	border-left: 3px solid var(--chip);
+	border-radius: 3px;
+	background: #f3f0ed;
+	font-size: 0.69rem;
+	line-height: 1.55;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
-.eventList {
+.more {
+	padding-left: 4px;
+	font-size: 0.68rem;
+	color: c.$mute;
+}
+
+// --- 선택한 날짜 -------------------------------------------------------------
+
+.dayPanel {
+	position: sticky;
+	top: 92px;
+}
+
+.eventList li {
 	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	margin-top: 12px;
+	align-items: flex-start;
+	gap: 11px;
+	padding: 13px 10px 13px 18px;
+	border-bottom: 1px solid c.$line;
+
+	&:last-child {
+		border-bottom: none;
+	}
 }
 
-.eventRow {
-	display: flex;
-	align-items: center;
-	gap: 14px;
-	padding: 10px 12px;
-	border-radius: t.$radius-sm;
-	background: t.$bg;
-}
-
-.eventColorDot {
+.eventColor {
 	flex: 0 0 auto;
 	width: 9px;
 	height: 9px;
+	margin-top: 6px;
 	border-radius: 50%;
 	background: t.$accent;
-}
-
-.eventTime {
-	flex: 0 0 auto;
-	min-width: 84px;
-	font-size: 0.76rem;
-	font-weight: 800;
-	color: t.$accent-dark;
 }
 
 .eventMain {
 	flex: 1;
 	min-width: 0;
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
+	overflow-wrap: anywhere;
 
 	strong {
+		display: block;
 		font-size: 0.86rem;
 	}
 
 	span {
-		font-size: 0.74rem;
-		color: t.$text-mute;
+		display: block;
+		font-size: 0.75rem;
+		line-height: 1.55;
+		color: c.$mute;
 	}
 }
 
-.eventActions {
-	flex: 0 0 auto;
-	display: flex;
-	gap: 6px;
-}
-
-.iconBtn {
-	border: 1px solid t.$border;
-	background: #fff;
-	border-radius: 8px;
-	width: 30px;
-	height: 30px;
+.pastToggle {
 	display: flex;
 	align-items: center;
-	justify-content: center;
-	cursor: pointer;
-	color: t.$text-mute;
-	font-size: 0.78rem;
-	transition: color 0.15s ease, border-color 0.15s ease;
+	gap: 7px;
+	font-size: 0.8rem;
 
-	&:hover {
-		color: t.$ink;
-		border-color: t.$ink;
+	input {
+		width: 16px;
+		height: 16px;
+		accent-color: c.$primary;
 	}
 }
 
-.danger:hover {
-	color: t.$coral;
-	border-color: t.$coral;
+.todayBadge {
+	margin-left: 8px;
 }
 
-.empty {
-	color: t.$text-mute;
-	font-size: 0.84rem;
-	padding: 10px 0;
-	margin: 0;
-}
+@media (max-width: 1160px) {
+	.split {
+		grid-template-columns: minmax(0, 1fr);
+	}
 
-// --- 추가/수정 모달 --------------------------------------------------------
-
-.modalOverlay {
-	position: fixed;
-	inset: 0;
-	z-index: 40;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	padding: 20px;
-	overflow-y: auto;
-	background: rgba(47, 45, 44, 0.5);
-}
-
-.modalCard {
-	width: 100%;
-	max-width: 620px;
-	background: t.$card;
-	border-radius: t.$radius-lg;
-	padding: 22px;
-	box-shadow: t.$shadow-lg;
-
-	h3 {
-		margin: 0 0 14px;
-		font-size: 1.05rem;
+	.dayPanel {
+		position: static;
 	}
 }
 
-.actions {
-	display: flex;
-	gap: 10px;
-	justify-content: flex-end;
-	margin-top: 12px;
-}
+@media (max-width: c.$bp-narrow) {
+	.cohortPicker {
+		width: 100%;
 
-.btnPrimary {
-	background: t.$ink;
-	color: #fff;
-	border: none;
-	border-radius: 999px;
-	padding: 10px 20px;
-	font-weight: 700;
-	font-size: 0.85rem;
-	cursor: pointer;
-
-	&:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
+		select {
+			flex: 1;
+		}
 	}
-}
 
-.btnGhost {
-	background: none;
-	border: 1px solid t.$border;
-	border-radius: 999px;
-	padding: 10px 20px;
-	font-weight: 700;
-	font-size: 0.85rem;
-	cursor: pointer;
-	color: t.$text-mute;
-}
+	.day {
+		min-height: 58px;
+		padding: 4px;
+	}
 
-@media (max-width: 600px) {
-	.importRow {
-		grid-template-columns: 1fr 1fr;
+	// 칸이 좁아 제목이 읽히지 않으므로 색 막대만 남긴다.
+	.chip {
+		height: 5px;
+		padding: 0;
+		border-left: none;
+		background: var(--chip);
+		font-size: 0;
+	}
+
+	.more {
+		padding: 0;
+		font-size: 0.6rem;
 	}
 }

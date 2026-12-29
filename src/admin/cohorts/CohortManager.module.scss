@@ -1,0 +1,118 @@
+@use "../../styles/tokens" as t;
+@use "../ui/console" as c;
+
+.formTitle {
+	margin: 0;
+	font-size: 1rem;
+}
+
+.name {
+	display: block;
+	padding: 0;
+	border: none;
+	background: none;
+	font-size: 0.88rem;
+	font-weight: 700;
+	text-align: left;
+	color: t.$ink;
+	cursor: pointer;
+
+	&:hover {
+		color: c.$primary;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+}
+
+.sub {
+	font-size: 0.75rem;
+	color: c.$mute;
+}
+
+.status {
+	padding: 6px 8px;
+	border: 1px solid transparent;
+	border-radius: 6px;
+	font-family: inherit;
+	font-size: 0.77rem;
+	font-weight: 700;
+	cursor: pointer;
+
+	&:hover {
+		border-color: c.$line-strong;
+	}
+
+	@include c.focus-ring;
+
+	option {
+		background: #fff;
+		color: t.$ink;
+	}
+}
+
+.recruiting {
+	background: #e3f3e8;
+	color: #1d6b3a;
+}
+
+.upcoming {
+	background: #fdf0d8;
+	color: #855309;
+}
+
+.closed {
+	background: #eeebe8;
+	color: #55504b;
+}
+
+.suggestion {
+	display: block;
+	margin-top: 5px;
+	font-size: 0.72rem;
+	font-weight: 700;
+	color: #855309;
+
+	i {
+		margin-right: 4px;
+	}
+}
+
+.exposure {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+}
+
+.assign {
+	padding: 3px 9px;
+	border: 1px dashed c.$line-strong;
+	border-radius: 6px;
+	background: transparent;
+	font-size: 0.71rem;
+	font-weight: 600;
+	white-space: nowrap;
+	color: c.$mute;
+	cursor: pointer;
+
+	&:hover:not(:disabled) {
+		border-color: c.$primary;
+		color: c.$primary;
+	}
+}
+
+.footnote {
+	margin: 12px 2px 0;
+	font-size: 0.75rem;
+	color: c.$mute;
+}
+
+@media (max-width: c.$bp-mobile) {
+	.exposure {
+		flex-flow: row wrap;
+	}
+
+	.suggestion {
+		margin-left: 80px;
+	}
+}

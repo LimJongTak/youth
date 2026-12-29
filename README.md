@@ -28,7 +28,7 @@ npm run dev            # http://localhost:5173
 ```
 src/
   components/     공개 사이트 섹션들 (Hero, Curriculum, Benefits, ...)
-  admin/          관리자 화면 (로그인, 과정/콘텐츠/계정 관리)
+  admin/          관리자 콘솔 (대시보드, 통계, 과정/일정/페이지 문구/계정 관리, 공용 UI는 admin/ui)
   context/        CohortContext(과정 데이터), SiteContentContext(페이지 문구)
   hooks/          useAppUser, useElementRect 등 커스텀 훅
   data/           기본값(seed) 데이터 — Firestore가 비어있을 때의 fallback
@@ -50,8 +50,8 @@ firestore.rules   Firestore 보안 규칙
 
 ## 관리자 계정 / 권한
 
-- **관리자(admin)**: 과정 관리 + 콘텐츠 관리 + 계정 관리(다른 관리자/매니저 계정 생성) 전체 권한
-- **매니저(manager)**: 과정 관리 + 콘텐츠 관리만 가능 (계정 관리 불가)
+- **관리자(admin)**: 대시보드·통계 + 과정/일정/페이지 문구 관리 + 계정 관리(다른 관리자/매니저 계정 생성) 전체 권한
+- **매니저(manager)**: 계정 관리를 제외한 나머지 전부 가능
 
 로그인은 "아이디"로 하지만, 내부적으로는 Firebase Auth 이메일/비밀번호 로그인을 `아이디@youth-admin.local` 형태로 매핑해서 사용합니다 (`src/lib/authEmail.ts`).
 
@@ -63,7 +63,7 @@ firestore.rules   Firestore 보안 규칙
 node --env-file=.env scripts/create-account.mjs <아이디> <비밀번호> admin
 ```
 
-이후로는 관리자 화면의 "계정 관리" 탭에서 매니저/관리자 계정을 추가로 만들 수 있습니다.
+이후로는 관리자 콘솔의 "계정 관리" 메뉴에서 매니저/관리자 계정을 추가로 만들 수 있습니다.
 
 ### 초기 데이터 시딩
 

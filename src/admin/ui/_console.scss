@@ -1,0 +1,56 @@
+@use "../../styles/tokens" as t;
+
+// 관리자 콘솔 전용 토큰/믹스인 — 공개 사이트(커피앱 무드)보다 각지고 담백한
+// 톤. 글자색은 흰 배경에서 충분히 읽히도록 공개 사이트 토큰보다 진하게 쓴다.
+
+$bg: #f5f4f2;
+$line: #e2deda;
+$line-strong: #cfc9c4;
+$mute: #69635e;
+$radius: 8px;
+$radius-lg: 12px;
+$primary: t.$accent-dark;
+$primary-hover: #8f5230;
+$danger: #c83232;
+$sidebar: #1f1d1c;
+
+$bp-mobile: 900px;
+$bp-narrow: 640px;
+
+@mixin panel {
+	background: t.$card;
+	border: 1px solid $line;
+	border-radius: $radius-lg;
+}
+
+@mixin focus-ring {
+	&:focus-visible {
+		outline: 2px solid t.$accent;
+		outline-offset: 1px;
+		border-radius: $radius;
+	}
+}
+
+@mixin input {
+	width: 100%;
+	min-width: 0;
+	border: 1px solid $line-strong;
+	border-radius: $radius;
+	padding: 9px 12px;
+	font-size: 0.86rem;
+	font-family: inherit;
+	font-weight: 400;
+	color: t.$text;
+	background: #fff;
+
+	&::placeholder {
+		color: #98918b;
+	}
+
+	&:disabled {
+		color: $mute;
+		background: $bg;
+	}
+
+	@include focus-ring;
+}

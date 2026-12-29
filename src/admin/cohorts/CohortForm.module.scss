@@ -1,100 +1,113 @@
 @use "../../styles/tokens" as t;
+@use "../ui/console" as c;
 
 .form {
-	display: grid;
-	grid-template-columns: repeat(2, 1fr);
-	gap: 16px;
-	background: t.$card;
-	border: 1px solid t.$border;
-	border-radius: t.$radius-lg;
-	padding: 22px;
-	box-shadow: t.$shadow-sm;
-}
-
-.field {
+	max-width: 960px;
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
-	font-size: 0.82rem;
-	color: t.$text;
-
-	&.wide {
-		grid-column: 1 / -1;
-	}
+	gap: 16px;
 }
 
-.field label {
+.labelRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.linkBtn {
+	padding: 2px 0;
+	border: none;
+	background: none;
+	font-size: 0.75rem;
 	font-weight: 700;
+	color: c.$primary;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
 }
 
-.field input,
-.field select,
-.field textarea {
-	border: 1px solid t.$border;
-	border-radius: t.$radius-sm;
-	padding: 9px 12px;
-	font-size: 0.88rem;
-	font-family: inherit;
-	color: t.$text;
-	background: #fff;
-
-	&:focus {
-		outline: 2px solid t.$accent;
-		outline-offset: 1px;
-	}
-}
-
-.field textarea {
-	resize: vertical;
-	min-height: 64px;
-}
-
-.checkboxRow {
-	grid-column: 1 / -1;
+.dates {
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	font-size: 0.85rem;
+	max-width: 440px;
+}
 
-	input {
-		width: 16px;
-		height: 16px;
+.statusField {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: none;
+
+	legend {
+		padding: 0;
+		margin-bottom: 6px;
+		font-size: 0.8rem;
+		font-weight: 700;
 	}
 }
 
-.actions {
-	grid-column: 1 / -1;
-	display: flex;
+.statusOptions {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: 10px;
-	justify-content: flex-end;
-	margin-top: 4px;
 }
 
-.btnPrimary {
-	background: t.$ink;
-	color: #fff;
-	border: none;
-	border-radius: 999px;
-	padding: 10px 20px;
-	font-weight: 700;
-	font-size: 0.85rem;
+.statusOption {
+	display: flex;
+	align-items: flex-start;
+	gap: 9px;
+	padding: 11px 13px;
+	border: 1px solid c.$line-strong;
+	border-radius: c.$radius;
 	cursor: pointer;
+
+	input {
+		margin: 3px 0 0;
+		accent-color: c.$primary;
+	}
+
+	strong {
+		display: block;
+		font-size: 0.82rem;
+	}
+
+	small {
+		font-size: 0.73rem;
+		color: c.$mute;
+	}
+
+	&:has(input:checked) {
+		border-color: c.$primary;
+		background: t.$accent-tint;
+	}
 }
 
-.btnGhost {
-	background: none;
-	border: 1px solid t.$border;
-	border-radius: 999px;
-	padding: 10px 20px;
-	font-weight: 700;
-	font-size: 0.85rem;
-	cursor: pointer;
-	color: t.$text-mute;
+.saveBar {
+	position: sticky;
+	bottom: 12px;
+	z-index: 5;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 12px 16px;
+	border: 1px solid c.$line-strong;
+	border-radius: c.$radius-lg;
+	background: #fff;
+	box-shadow: t.$shadow-md;
+
+	p {
+		flex: 1;
+		margin: 0;
+		font-size: 0.78rem;
+		line-height: 1.4;
+		color: c.$mute;
+	}
 }
 
-@media (max-width: 640px) {
-	.form {
-		grid-template-columns: 1fr;
-		padding: 18px;
+@media (max-width: c.$bp-narrow) {
+	.statusOptions {
+		grid-template-columns: minmax(0, 1fr);
 	}
 }

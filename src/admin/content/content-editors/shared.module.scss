@@ -1,169 +1,190 @@
 @use "../../../styles/tokens" as t;
+@use "../../ui/console" as c;
 
-.form {
+.items {
 	display: flex;
 	flex-direction: column;
 	gap: 14px;
-}
-
-.field {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-	font-size: 0.82rem;
-	color: t.$text;
-	font-weight: 700;
-}
-
-.field input,
-.field textarea,
-.field select {
-	border: 1px solid t.$border;
-	border-radius: t.$radius-sm;
-	padding: 9px 12px;
-	font-size: 0.88rem;
-	font-family: inherit;
-	font-weight: 400;
-	color: t.$text;
-	background: #fff;
-
-	&:focus {
-		outline: 2px solid t.$accent;
-		outline-offset: 1px;
-	}
-}
-
-.field textarea {
-	resize: vertical;
-	min-height: 70px;
-}
-
-.row2 {
-	display: grid;
-	grid-template-columns: repeat(2, 1fr);
-	gap: 12px;
-}
-
-.row3 {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 10px;
-}
-
-@media (max-width: 560px) {
-	.row2,
-	.row3 {
-		grid-template-columns: 1fr;
-	}
+	min-width: 0;
 }
 
 .itemCard {
-	background: t.$bg;
-	border: 1px solid t.$border;
-	border-radius: t.$radius-md;
-	padding: 14px;
 	display: flex;
 	flex-direction: column;
-	gap: 10px;
-	position: relative;
+	gap: 14px;
+	min-width: 0;
+	padding: 8px 16px 16px;
+	border: 1px solid c.$line;
+	border-radius: c.$radius;
+	background: #fcfbfa;
+
+	// 트랙 카드 안의 하위 항목은 흰 배경으로 구분.
+	.itemCard {
+		background: #fff;
+	}
 }
 
 .itemHead {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
-}
+	margin-right: -8px;
 
-.itemBadge {
-	font-size: 0.72rem;
-	font-weight: 800;
-	color: t.$text-mute;
-}
-
-.removeBtn {
-	border: 1px solid t.$border;
-	background: #fff;
-	color: t.$coral;
-	border-radius: 8px;
-	width: 28px;
-	height: 28px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	cursor: pointer;
-	font-size: 0.76rem;
-	flex: 0 0 auto;
-}
-
-.addBtn {
-	align-self: flex-start;
-	background: none;
-	border: 1px dashed t.$accent;
-	color: t.$accent-dark;
-	border-radius: 999px;
-	padding: 8px 16px;
-	font-weight: 700;
-	font-size: 0.8rem;
-	cursor: pointer;
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-}
-
-.stringRow {
-	display: flex;
-	gap: 8px;
-	align-items: center;
-}
-
-.stringRow input {
-	flex: 1;
-}
-
-.saveBar {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	margin-top: 4px;
-}
-
-.saveBtn {
-	background: t.$ink;
-	color: #fff;
-	border: none;
-	border-radius: 999px;
-	padding: 9px 18px;
-	font-weight: 700;
-	font-size: 0.82rem;
-	cursor: pointer;
-
-	&:disabled {
-		opacity: 0.6;
-		cursor: default;
+	span {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: 0.82rem;
+		font-weight: 700;
 	}
 }
 
-.error {
-	font-size: 0.78rem;
-	color: t.$coral;
-	margin: 0;
+.addBtn {
+	align-self: stretch;
+	min-height: 42px;
+	border: 1px dashed c.$line-strong;
+	border-radius: c.$radius;
+	background: transparent;
+	font-size: 0.8rem;
+	font-weight: 700;
+	color: c.$primary;
+	cursor: pointer;
+
+	i {
+		margin-right: 7px;
+	}
+
+	&:hover {
+		border-color: c.$primary;
+		background: t.$accent-tint;
+	}
+
+	@include c.focus-ring;
 }
 
-.success {
-	font-size: 0.78rem;
-	color: t.$accent-dark;
-	margin: 0;
+.testLink {
+	align-self: flex-start;
+	font-size: 0.75rem;
+	color: c.$primary;
+
+	&:hover {
+		text-decoration: underline;
+	}
 }
 
-.checkboxRow {
+.subhead {
+	margin: 10px 0 0;
+	font-size: 0.9rem;
+
+	small {
+		display: block;
+		margin-top: 2px;
+		font-size: 0.75rem;
+		font-weight: 400;
+		line-height: 1.5;
+		letter-spacing: 0;
+		color: c.$mute;
+	}
+}
+
+.trackTabs {
 	display: flex;
 	align-items: center;
-	gap: 8px;
-	font-size: 0.82rem;
-	font-weight: 700;
+	flex-wrap: wrap;
+	gap: 10px;
+}
 
-	input {
-		width: 16px;
-		height: 16px;
+.icons {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+	gap: 6px;
+}
+
+.iconOption {
+	height: 42px;
+	border: 1px solid c.$line;
+	border-radius: c.$radius;
+	background: #fff;
+	font-size: 0.95rem;
+	color: c.$mute;
+	cursor: pointer;
+
+	&:hover {
+		border-color: c.$mute;
+	}
+
+	&[aria-pressed="true"] {
+		border-color: c.$primary;
+		background: t.$accent-tint;
+		box-shadow: inset 0 0 0 1px c.$primary;
+		color: c.$primary-hover;
+	}
+
+	@include c.focus-ring;
+}
+
+.preview {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	padding: 18px 20px;
+	border-radius: c.$radius;
+	background: c.$sidebar;
+	color: #fff;
+	overflow-wrap: anywhere;
+
+	small {
+		font-size: 0.7rem;
+		color: #b9b1ab;
+	}
+
+	span {
+		font-size: 0.8rem;
+		color: t.$accent-light;
+	}
+
+	strong {
+		font-size: 1.15rem;
+		line-height: 1.4;
+	}
+
+	p {
+		margin: 4px 0 0;
+		font-size: 0.8rem;
+		color: #dcd6d1;
+	}
+}
+
+.saveBar {
+	position: sticky;
+	bottom: 0;
+	z-index: 5;
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 18px -18px -18px;
+	padding: 12px 18px;
+	border-top: 1px solid c.$line;
+	border-radius: 0 0 c.$radius-lg c.$radius-lg;
+	background: #fff;
+
+	p {
+		flex: 1;
+		margin: 0;
+		font-size: 0.78rem;
+		line-height: 1.4;
+		color: c.$mute;
+	}
+}
+
+.saveBarDirty {
+	border-top-color: #f1d9a6;
+	background: #fff8e9;
+
+	p {
+		font-weight: 700;
+		color: #6f5110;
 	}
 }

@@ -1,24 +1,29 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useCohorts } from "../../context/CohortContext";
 import { cohortName, compareCohortsNewestFirst } from "../../types/cohort";
 import { useSchedule } from "../../context/ScheduleContext";
-import { getMonthGrid, isDateInRange, parseDateKey, toDateKey, WEEKDAY_LABELS } from "../../lib/calendar";
-import { findEventSeries, getDayIndicators } from "../../lib/schedule";
-import {
-	downloadScheduleTemplate,
-	exportScheduleToExcel,
-	parseScheduleExcel,
-	type ParsedScheduleImport,
-} from "../../lib/scheduleExcel";
+import { isDateInRange, parseDateKey, toDateKey, WEEKDAY_LABELS } from "../../lib/calendar";
+import { findEventSeries, getDayEvents } from "../../lib/schedule";
+import { exportScheduleToExcel } from "../../lib/scheduleExcel";
 import type { ScheduleEvent } from "../../types/schedule";
-import { ScheduleEventForm, type SubmittedEvent } from "./ScheduleEventForm";
 import { EmptyState } from "../../components/common/EmptyState";
+import { Modal } from "../ui/Modal";
+import { useFeedback } from "../ui/feedback";
+import ui from "../ui/ui.module.scss";
+import { ExcelImportModal } from "./ExcelImportModal";
+import { MonthCalendar } from "./MonthCalendar";
+import { ScheduleEventForm, type SubmittedEvent } from "./ScheduleEventForm";
 import styles from "./ScheduleManager.module.scss";
 
-// 관리자 "일정 관리" 탭 — 기수별 캘린더로 일정을 조회하고, 개별 추가/수정/
-// 삭제는 물론 엑셀 양식 다운로드·업로드·내보내기로 대량 등록도 지원한다.
+// 관리자 "일정 관리" 화면 — 과정별 일정을 달력/목록으로 조회하고, 개별
+// 추가/수정/삭제는 물론 엑셀로 대량 등록·내보내기도 지원한다.
 
-function formatEventTime(event: ScheduleEvent): string {
+function formatDay(key: string): string {
+	const date = parseDateKey(key);
+	return `${date.getMonth() + 1}월 ${date.getDate()}일 (${WEEKDAY_LABELS[date.getDay()]})`;
+}
+
+function formatTime(event: ScheduleEvent): string {
 	if (event.startDate !== event.endDate) {
 		return `${event.startDate.slice(5).replace("-", ".")} ~ ${event.endDate.slice(5).replace("-", ".")}`;
 	}
@@ -26,64 +31,120 @@ function formatEventTime(event: ScheduleEvent): string {
 	return "종일";
 }
 
-export function ScheduleManager() {
-	const { cohorts } = useCohorts();
-	const { events, addEvent, updateEvent, removeEvent, addMany, saveSeries } = useSchedule();
-	const sortedCohorts = useMemo(
-		() => cohorts.slice().sort(compareCohortsNewestFirst),
-		[cohorts],
-	);
+interface ScheduleManagerProps {
+	/** "new"면 화면이 열리자마자 일정 추가 창을 띄운다. */
+	intent?: string;
+}
 
-	const [cohortId, setCohortId] = useState(() => sortedCohorts[0]?.id ?? "");
-	const activeCohortId = cohorts.some((c) => c.id === cohortId) ? cohortId : sortedCohorts[0]?.id ?? "";
+export function ScheduleManager({ intent }: ScheduleManagerProps) {
+	const { cohorts, loading: cohortsLoading } = useCohorts();
+	const { events, loading, addEvent, updateEvent, removeEvent, addMany, saveSeries } = useSchedule();
+	const { toast, confirm } = useFeedback();
+	const sortedCohorts = useMemo(() => cohorts.slice().sort(compareCohortsNewestFirst), [cohorts]);
 
-	const today = new Date();
-	const [year, setYear] = useState(today.getFullYear());
-	const [month, setMonth] = useState(today.getMonth());
-	const [selectedDate, setSelectedDate] = useState<string | null>(null);
+	const todayKey = toDateKey(new Date());
+	const [cohortId, setCohortId] = useState("");
+	const activeCohort = cohorts.find((c) => c.id === cohortId) ?? sortedCohorts[0];
+	const activeCohortId = activeCohort?.id ?? "";
+
+	const [view, setView] = useState<"calendar" | "list">("calendar");
+	const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+	const [selectedDate, setSelectedDate] = useState(todayKey);
+	const [keyword, setKeyword] = useState("");
+	const [showPast, setShowPast] = useState(false);
+
 	const [editing, setEditing] = useState<ScheduleEvent | null>(null);
-	const [addingDate, setAddingDate] = useState<string | null>(null);
-	const showForm = editing !== null || addingDate !== null;
+	const [addingDate, setAddingDate] = useState<string | null>(intent === "new" ? todayKey : null);
+	const [formDirty, setFormDirty] = useState(false);
+	const [saving, setSaving] = useState(false);
+	const [excelOpen, setExcelOpen] = useState(false);
 	// 수정 중인 일정과 같은 내용으로 묶인 일정 전체 — 폼 첫 렌더 때의 값만
 	// 쓰이므로, 폼이 열려 있는 동안 다른 곳에서 바뀌어도 상관없다.
 	const editingSeries = useMemo(() => (editing ? findEventSeries(editing, events) : []), [editing, events]);
-
-	const [importPreview, setImportPreview] = useState<ParsedScheduleImport | null>(null);
-	const [importing, setImporting] = useState(false);
-	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	const cohortEvents = useMemo(
 		() => events.filter((e) => e.cohortId === activeCohortId),
 		[events, activeCohortId],
 	);
+	const selectedDateEvents = useMemo(
+		() => getDayEvents(selectedDate, cohortEvents),
+		[cohortEvents, selectedDate],
+	);
+	const listEvents = useMemo(() => {
+		const query = keyword.trim().toLowerCase();
+		return cohortEvents
+			.filter((e) => showPast || e.endDate >= todayKey)
+			.filter(
+				(e) =>
+					!query ||
+					[e.title, e.location, e.instructor].filter(Boolean).join(" ").toLowerCase().includes(query),
+			)
+			.sort(
+				(a, b) =>
+					a.startDate.localeCompare(b.startDate) || (a.startTime ?? "").localeCompare(b.startTime ?? ""),
+			);
+	}, [cohortEvents, keyword, showPast, todayKey]);
 
-	const weeks = useMemo(() => getMonthGrid(year, month), [year, month]);
-
-	function changeMonth(delta: number) {
-		const next = new Date(year, month + delta, 1);
-		setYear(next.getFullYear());
-		setMonth(next.getMonth());
-		setSelectedDate(null);
+	function selectDate(key: string) {
+		setSelectedDate(key);
+		const date = parseDateKey(key);
+		setMonth(new Date(date.getFullYear(), date.getMonth(), 1));
 	}
 
-	const selectedDateEvents = useMemo(() => {
-		if (!selectedDate) return [];
-		return cohortEvents
-			.filter((e) => isDateInRange(selectedDate, e.startDate, e.endDate))
-			.sort((a, b) => (a.startTime ?? "").localeCompare(b.startTime ?? ""));
-	}, [cohortEvents, selectedDate]);
+	function changeMonth(delta: number) {
+		setMonth(new Date(month.getFullYear(), month.getMonth() + delta, 1));
+	}
+
+	function openForm(target: { event: ScheduleEvent } | { date: string }) {
+		setFormDirty(false);
+		setEditing("event" in target ? target.event : null);
+		setAddingDate("date" in target ? target.date : null);
+	}
+
+	function closeForm() {
+		setEditing(null);
+		setAddingDate(null);
+		setFormDirty(false);
+	}
+
+	async function requestCloseForm() {
+		if (saving) return;
+		if (
+			formDirty &&
+			!(await confirm({
+				title: "입력한 내용을 버릴까요?",
+				message: "저장하지 않은 일정 내용이 사라집니다.",
+				confirmLabel: "버리고 닫기",
+				cancelLabel: "계속 작성",
+				danger: true,
+			}))
+		) {
+			return;
+		}
+		closeForm();
+	}
 
 	async function handleDelete(event: ScheduleEvent) {
-		if (!window.confirm(`'${event.title}' 일정을 삭제할까요?`)) return;
+		const ok = await confirm({
+			title: "일정을 삭제할까요?",
+			message: `${formatDay(event.startDate)}${
+				event.endDate !== event.startDate ? ` ~ ${formatDay(event.endDate)}` : ""
+			}\n${event.title}\n\n삭제하면 되돌릴 수 없어요.`,
+			confirmLabel: "일정 삭제",
+			danger: true,
+		});
+		if (!ok) return;
 		try {
 			await removeEvent(event.id);
+			toast("일정을 삭제했어요.");
 		} catch (error) {
 			console.error(error);
-			window.alert("일정을 삭제하지 못했어요. 로그인 상태를 확인하고 다시 시도해주세요.");
+			toast("일정을 삭제하지 못했어요. 인터넷 연결과 로그인 상태를 확인해주세요.", "error");
 		}
 	}
 
 	async function handleFormSubmit(drafts: SubmittedEvent[], scope: "single" | "multi") {
+		setSaving(true);
 		try {
 			if (editing && scope === "multi") {
 				// 묶음 전체 수정 — 예전에 등록돼 groupId가 없던 묶음도 이번에
@@ -113,55 +174,68 @@ export function ScheduleManager() {
 				const groupId = crypto.randomUUID();
 				await addMany(drafts.map((d) => ({ ...d, groupId })));
 			}
-			// 다른 기수로 저장했다면 그 기수의 캘린더로 이동해 결과를 바로 확인.
-			if (drafts[0] && drafts[0].cohortId !== activeCohortId) setCohortId(drafts[0].cohortId);
-			setEditing(null);
-			setAddingDate(null);
+			// 저장한 과정·날짜로 이동해 결과를 바로 확인할 수 있게 한다.
+			if (drafts[0]) {
+				setCohortId(drafts[0].cohortId);
+				selectDate(drafts[0].startDate);
+			}
+			toast(
+				editing
+					? "일정을 저장했어요."
+					: drafts.length > 1
+						? `일정 ${drafts.length}개를 추가했어요.`
+						: "일정을 추가했어요.",
+			);
+			closeForm();
 		} catch (error) {
 			console.error(error);
-			window.alert("일정을 저장하지 못했어요. 로그인 상태를 확인하고 다시 시도해주세요.");
-		}
-	}
-
-	// 엑셀 파일 선택 시 바로 저장하지 않고 파싱 결과(성공/오류)를 미리보기로
-	// 보여준 뒤, 관리자가 확인하고 "가져오기"를 눌러야 실제로 저장된다.
-	async function handleFileChange(fileEvent: React.ChangeEvent<HTMLInputElement>) {
-		const file = fileEvent.target.files?.[0];
-		fileEvent.target.value = "";
-		if (!file) return;
-		const result = await parseScheduleExcel(file, activeCohortId);
-		setImportPreview(result);
-	}
-
-	async function confirmImport() {
-		if (!importPreview || importPreview.drafts.length === 0) return;
-		setImporting(true);
-		try {
-			await addMany(importPreview.drafts);
-			setImportPreview(null);
-		} catch (error) {
-			console.error(error);
-			window.alert("엑셀 일정을 가져오지 못했어요. 로그인 상태를 확인하고 다시 시도해주세요.");
+			toast("일정을 저장하지 못했어요. 인터넷 연결과 로그인 상태를 확인해주세요.", "error");
 		} finally {
-			setImporting(false);
+			setSaving(false);
 		}
 	}
 
-	const activeCohort = cohorts.find((c) => c.id === activeCohortId);
+	if (loading || cohortsLoading) {
+		return (
+			<p className={ui.loading}>
+				<i className="fas fa-spinner fa-spin" aria-hidden="true" />
+				일정을 불러오는 중이에요
+			</p>
+		);
+	}
+
+	const eventActions = (event: ScheduleEvent) => (
+		<div className={ui.rowActions}>
+			<button
+				type="button"
+				className={ui.iconBtn}
+				title="수정"
+				aria-label={`${event.title} 수정`}
+				onClick={() => openForm({ event })}
+			>
+				<i className="fas fa-pen" />
+			</button>
+			<button
+				type="button"
+				className={`${ui.iconBtn} ${ui.danger}`}
+				title="삭제"
+				aria-label={`${event.title} 삭제`}
+				onClick={() => handleDelete(event)}
+			>
+				<i className="fas fa-trash" />
+			</button>
+		</div>
+	);
 
 	return (
-		<div className={styles.wrap}>
-			<div className={styles.toolbar}>
-				<div className={styles.cohortPicker}>
-					<label htmlFor="schedule-cohort">과정</label>
+		<div>
+			<div className={ui.toolbar}>
+				<label className={styles.cohortPicker}>
+					<span>과정</span>
 					<select
-						id="schedule-cohort"
+						className={ui.input}
 						value={activeCohortId}
-						onChange={(e) => {
-							setCohortId(e.target.value);
-							setSelectedDate(null);
-							setImportPreview(null);
-						}}
+						onChange={(e) => setCohortId(e.target.value)}
 					>
 						{sortedCohorts.map((c) => (
 							<option key={c.id} value={c.id}>
@@ -169,245 +243,235 @@ export function ScheduleManager() {
 							</option>
 						))}
 					</select>
-				</div>
-
-				<div className={styles.toolbarActions}>
+				</label>
+				<div className={ui.segmented} role="group" aria-label="보기 방식">
 					<button
 						type="button"
-						className={styles.actionBtn}
-						onClick={() => {
-							setAddingDate(selectedDate ?? toDateKey(today));
-							setEditing(null);
-						}}
+						className={ui.segment}
+						aria-pressed={view === "calendar"}
+						onClick={() => setView("calendar")}
 					>
-						<i className="fas fa-plus" />
-						일정 추가
+						<i className="fas fa-calendar-alt" aria-hidden="true" />
+						달력
 					</button>
 					<button
 						type="button"
-						className={styles.actionBtn}
-						onClick={() => downloadScheduleTemplate(activeCohort ? cohortName(activeCohort) : "일정")}
+						className={ui.segment}
+						aria-pressed={view === "list"}
+						onClick={() => setView("list")}
 					>
-						<i className="fas fa-file-excel" />
-						엑셀 양식 다운로드
-					</button>
-					<button type="button" className={styles.actionBtn} onClick={() => fileInputRef.current?.click()}>
-						<i className="fas fa-upload" />
-						엑셀 업로드
-					</button>
-					<input
-						ref={fileInputRef}
-						type="file"
-						accept=".xlsx,.xls"
-						hidden
-						onChange={handleFileChange}
-					/>
-					<button
-						type="button"
-						className={styles.actionBtn}
-						disabled={cohortEvents.length === 0}
-						onClick={() =>
-							exportScheduleToExcel(cohortEvents, activeCohort ? cohortName(activeCohort) : "일정")
-						}
-					>
-						<i className="fas fa-file-export" />
-						엑셀로 내보내기
+						<i className="fas fa-list" aria-hidden="true" />
+						목록
 					</button>
 				</div>
+				<span className={ui.spacer} />
+				<button type="button" className={ui.btn} onClick={() => setExcelOpen(true)}>
+					<i className="fas fa-file-excel" aria-hidden="true" />
+					엑셀로 한 번에 등록
+				</button>
+				<button
+					type="button"
+					className={ui.btn}
+					disabled={cohortEvents.length === 0}
+					title="이 과정의 일정을 엑셀 파일로 저장"
+					onClick={() => exportScheduleToExcel(cohortEvents, activeCohort ? cohortName(activeCohort) : "일정")}
+				>
+					<i className="fas fa-download" aria-hidden="true" />
+					내려받기
+				</button>
+				<button
+					type="button"
+					className={`${ui.btn} ${ui.primary}`}
+					disabled={!activeCohort}
+					onClick={() => openForm({ date: view === "calendar" ? selectedDate : todayKey })}
+				>
+					<i className="fas fa-plus" aria-hidden="true" />
+					일정 추가
+				</button>
 			</div>
 
-			{importPreview && (
-				<div className={styles.importPanel}>
-					<div className={styles.importHead}>
-						<h4>엑셀 미리보기 — {importPreview.drafts.length}건 가져올 수 있어요</h4>
-						<button type="button" className={styles.iconBtn} onClick={() => setImportPreview(null)}>
-							<i className="fas fa-times" />
-						</button>
-					</div>
-
-					{importPreview.errors.length > 0 && (
-						<ul className={styles.importErrors}>
-							{importPreview.errors.map((err) => (
-								<li key={err}>{err}</li>
-							))}
-						</ul>
-					)}
-
-					{importPreview.drafts.length > 0 && (
-						<div className={styles.importList}>
-							{importPreview.drafts.map((d, i) => (
-								<div className={styles.importRow} key={i}>
-									<span
-										className={styles.importColorDot}
-										style={{ background: d.color || undefined }}
-									/>
-									<span className={styles.importDate}>
-										{d.startDate}
-										{d.endDate !== d.startDate ? ` ~ ${d.endDate}` : ""}
-									</span>
-									<span className={styles.importTime}>
-										{d.startTime ? `${d.startTime}${d.endTime ? `-${d.endTime}` : ""}` : "종일"}
-									</span>
-									<span className={styles.importTitle}>{d.title}</span>
-									<span className={styles.importMeta}>
-										{[d.location, d.instructor].filter(Boolean).join(" · ")}
-									</span>
-								</div>
-							))}
+			{view === "calendar" ? (
+				<div className={styles.split}>
+					<section className={ui.panel}>
+						<div className={styles.calendarHead}>
+							<button
+								type="button"
+								className={ui.iconBtn}
+								aria-label="이전 달"
+								onClick={() => changeMonth(-1)}
+							>
+								<i className="fas fa-chevron-left" />
+							</button>
+							<h2 aria-live="polite">
+								{month.getFullYear()}년 {month.getMonth() + 1}월
+							</h2>
+							<button
+								type="button"
+								className={ui.iconBtn}
+								aria-label="다음 달"
+								onClick={() => changeMonth(1)}
+							>
+								<i className="fas fa-chevron-right" />
+							</button>
+							<button
+								type="button"
+								className={`${ui.btn} ${ui.small}`}
+								onClick={() => selectDate(todayKey)}
+							>
+								오늘
+							</button>
 						</div>
-					)}
+						<MonthCalendar
+							month={month}
+							events={cohortEvents}
+							todayKey={todayKey}
+							selectedDate={selectedDate}
+							onSelect={setSelectedDate}
+						/>
+					</section>
 
-					<div className={styles.actions}>
-						<button type="button" className={styles.btnGhost} onClick={() => setImportPreview(null)}>
-							취소
-						</button>
-						<button
-							type="button"
-							className={styles.btnPrimary}
-							disabled={importPreview.drafts.length === 0 || importing}
-							onClick={confirmImport}
-						>
-							{importing ? "가져오는 중..." : `${importPreview.drafts.length}건 가져오기`}
-						</button>
-					</div>
+					<section className={`${ui.panel} ${styles.dayPanel}`}>
+						<div className={ui.panelHead}>
+							<div>
+								<h3>{formatDay(selectedDate)}</h3>
+								<p>
+									{selectedDateEvents.length > 0
+										? `일정 ${selectedDateEvents.length}개`
+										: "등록된 일정이 없어요"}
+								</p>
+							</div>
+							<button
+								type="button"
+								className={`${ui.btn} ${ui.small}`}
+								disabled={!activeCohort}
+								onClick={() => openForm({ date: selectedDate })}
+							>
+								<i className="fas fa-plus" aria-hidden="true" />이 날에 추가
+							</button>
+						</div>
+						{selectedDateEvents.length === 0 ? (
+							<EmptyState message="달력에서 다른 날짜를 누르거나 새 일정을 추가해보세요." />
+						) : (
+							<ul className={styles.eventList}>
+								{selectedDateEvents.map((event) => (
+									<li key={event.id}>
+										<span
+											className={styles.eventColor}
+											style={{ background: event.color || undefined }}
+										/>
+										<div className={styles.eventMain}>
+											<span>{formatTime(event)}</span>
+											<strong>{event.title}</strong>
+											{(event.location || event.instructor) && (
+												<span>{[event.location, event.instructor].filter(Boolean).join(" · ")}</span>
+											)}
+											{event.memo && <span>{event.memo}</span>}
+										</div>
+										{eventActions(event)}
+									</li>
+								))}
+							</ul>
+						)}
+					</section>
 				</div>
+			) : (
+				<>
+					<div className={ui.toolbar}>
+						<label className={ui.search}>
+							<i className="fas fa-search" aria-hidden="true" />
+							<input
+								type="search"
+								aria-label="일정 검색"
+								placeholder="제목, 장소, 강사 검색"
+								value={keyword}
+								onChange={(e) => setKeyword(e.target.value)}
+							/>
+						</label>
+						<label className={styles.pastToggle}>
+							<input
+								type="checkbox"
+								checked={showPast}
+								onChange={(e) => setShowPast(e.target.checked)}
+							/>
+							지난 일정도 보기
+						</label>
+					</div>
+					<div className={ui.tableWrap}>
+						{listEvents.length === 0 ? (
+							<EmptyState
+								message={
+									cohortEvents.length === 0
+										? "이 과정에 등록된 일정이 없어요."
+										: "조건에 맞는 일정이 없어요. '지난 일정도 보기'를 켜보세요."
+								}
+							/>
+						) : (
+							<table className={ui.table}>
+								<thead>
+									<tr>
+										<th>날짜</th>
+										<th>시간</th>
+										<th>일정</th>
+										<th>장소</th>
+										<th>강사</th>
+										<th aria-label="작업" />
+									</tr>
+								</thead>
+								<tbody>
+									{listEvents.map((event) => (
+										<tr key={event.id}>
+											<td>
+												{event.startDate.slice(0, 4)}년 {formatDay(event.startDate)}
+											</td>
+											<td data-label="시간">{formatTime(event)}</td>
+											<td data-label="일정">
+												<strong>{event.title}</strong>
+												{isDateInRange(todayKey, event.startDate, event.endDate) && (
+													<span className={`${ui.badge} ${ui.badgeGreen} ${styles.todayBadge}`}>오늘</span>
+												)}
+											</td>
+											<td data-label="장소">{event.location || "-"}</td>
+											<td data-label="강사">{event.instructor || "-"}</td>
+											<td>{eventActions(event)}</td>
+										</tr>
+									))}
+								</tbody>
+							</table>
+						)}
+					</div>
+				</>
 			)}
 
-			<div className={styles.calendarHead}>
-				<button type="button" className={styles.iconBtn} onClick={() => changeMonth(-1)}>
-					<i className="fas fa-chevron-left" />
-				</button>
-				<strong>
-					{year}년 {month + 1}월
-				</strong>
-				<button type="button" className={styles.iconBtn} onClick={() => changeMonth(1)}>
-					<i className="fas fa-chevron-right" />
-				</button>
-			</div>
-
-			<div className={styles.grid}>
-				{WEEKDAY_LABELS.map((w) => (
-					<div className={styles.weekday} key={w}>
-						{w}
-					</div>
-				))}
-				{weeks.flat().map(({ date, inMonth }) => {
-					const key = toDateKey(date);
-					const count = cohortEvents.filter((e) => isDateInRange(key, e.startDate, e.endDate)).length;
-					const { dots, bars } = getDayIndicators(key, date.getDay(), cohortEvents);
-					return (
-						<button
-							type="button"
-							key={key}
-							className={`${styles.day} ${!inMonth ? styles.dayOut : ""} ${
-								selectedDate === key ? styles.daySelected : ""
-							}`}
-							onClick={() => setSelectedDate(key)}
-						>
-							<span>{date.getDate()}</span>
-							{count > 0 && <span className={styles.dayCount}>{count}</span>}
-							{bars.map((bar, i) => (
-								<span
-									key={i}
-									className={`${styles.dayBar} ${bar.leftConnect ? styles.barLeftConnect : ""} ${
-										bar.rightConnect ? styles.barRightConnect : ""
-									}`}
-									style={{ background: bar.color, bottom: `${4 + i * 5}px` }}
-								/>
-							))}
-							{dots.length > 0 && (
-								<span className={styles.dayDots}>
-									{dots.slice(0, 5).map((color, i) => (
-										<span key={i} className={styles.dayDot} style={{ background: color }} />
-									))}
-								</span>
-							)}
-						</button>
-					);
-				})}
-			</div>
-
-			<div className={styles.dayPanel}>
-				<div className={styles.dayPanelHead}>
-					<h4>
-						{selectedDate
-							? `${parseDateKey(selectedDate).getMonth() + 1}월 ${parseDateKey(selectedDate).getDate()}일 일정`
-							: "날짜를 선택하세요"}
-					</h4>
-					{selectedDate && (
-						<button
-							type="button"
-							className={styles.addDayBtn}
-							onClick={() => {
-								setAddingDate(selectedDate);
-								setEditing(null);
-							}}
-						>
-							<i className="fas fa-plus" />이 날짜에 추가
-						</button>
-					)}
-				</div>
-
-				{selectedDate && (
-					<div className={styles.eventList}>
-						{selectedDateEvents.length === 0 && (
-							<EmptyState message="등록된 일정이 없습니다." />
-						)}
-						{selectedDateEvents.map((event) => (
-							<div className={styles.eventRow} key={event.id}>
-								<span
-									className={styles.eventColorDot}
-									style={{ background: event.color || undefined }}
-								/>
-								<span className={styles.eventTime}>{formatEventTime(event)}</span>
-								<div className={styles.eventMain}>
-									<strong>{event.title}</strong>
-									{(event.location || event.instructor) && (
-										<span>{[event.location, event.instructor].filter(Boolean).join(" · ")}</span>
-									)}
-								</div>
-								<div className={styles.eventActions}>
-									<button
-										type="button"
-										className={styles.iconBtn}
-										onClick={() => {
-											setEditing(event);
-											setAddingDate(null);
-										}}
-									>
-										<i className="fas fa-pen" />
-									</button>
-									<button
-										type="button"
-										className={`${styles.iconBtn} ${styles.danger}`}
-										onClick={() => handleDelete(event)}
-									>
-										<i className="fas fa-trash" />
-									</button>
-								</div>
-							</div>
-						))}
-					</div>
-				)}
-			</div>
-
-			{showForm && activeCohortId && (
-				<div className={styles.modalOverlay} onClick={() => { setEditing(null); setAddingDate(null); }}>
-					<div className={styles.modalCard} onClick={(e) => e.stopPropagation()}>
-						<h3>{editing ? "일정 수정" : "일정 추가"}</h3>
+			{(editing || addingDate) && activeCohort && (
+				<Modal title={editing ? "일정 수정" : "일정 추가"} onClose={requestCloseForm}>
+					{/* 입력이 하나라도 바뀌면 닫기 전에 확인하도록, 버블링된 change를 받는다. */}
+					<div onChange={() => setFormDirty(true)}>
 						<ScheduleEventForm
 							cohortId={activeCohortId}
 							initial={editing}
 							series={editingSeries}
 							defaultDate={addingDate ?? undefined}
+							saving={saving}
 							onSubmit={handleFormSubmit}
-							onCancel={() => {
-								setEditing(null);
-								setAddingDate(null);
-							}}
+							onCancel={requestCloseForm}
 						/>
 					</div>
-				</div>
+				</Modal>
+			)}
+
+			{excelOpen && activeCohort && (
+				<ExcelImportModal
+					cohort={activeCohort}
+					existing={cohortEvents}
+					onImport={async (drafts) => {
+						await addMany(drafts);
+						const first = drafts.map((d) => d.startDate).sort()[0];
+						if (first) selectDate(first);
+						toast(`일정 ${drafts.length}개를 등록했어요.`);
+						setExcelOpen(false);
+					}}
+					onClose={() => setExcelOpen(false)}
+				/>
 			)}
 		</div>
 	);

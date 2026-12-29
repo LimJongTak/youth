@@ -1,71 +1,60 @@
 import { useSectionDraft } from "./useSectionDraft";
-import { TextField, SaveBar } from "./Field";
+import { AddButton, ItemCard, SaveBar, TextField } from "./Field";
+import { IconPicker } from "./IconPicker";
 import { StringList } from "./StringList";
 import type { BenefitCard } from "../../../types/siteContent";
 import styles from "./shared.module.scss";
 
-// "참여 혜택" 섹션(홈 화면 혜택 카드들) 편집 폼. icon 필드는 Font Awesome
-// 클래스명을 관리자가 직접 텍스트로 입력한다(예: fa-briefcase).
+// "참여 혜택" 섹션(혜택 탭의 카드들) 편집 폼.
 function emptyBenefit(): BenefitCard {
 	return {
 		icon: "fa-star",
 		title: "",
-		items: [],
+		items: [""],
 	};
 }
 
+function removeBlankItems(benefits: BenefitCard[]): BenefitCard[] {
+	return benefits.map((b) => ({ ...b, items: b.items.filter((item) => item.trim()) }));
+}
+
 export function BenefitsEditor() {
-	const { draft, setDraft, save, saving, success, error } = useSectionDraft("benefits");
+	const { draft, setDraft, state } = useSectionDraft("benefits", removeBlankItems);
 
 	function updateBenefit(index: number, patch: Partial<BenefitCard>) {
 		setDraft(draft.map((b, i) => (i === index ? { ...b, ...patch } : b)));
 	}
 
-	function removeBenefit(index: number) {
-		setDraft(draft.filter((_, i) => i !== index));
-	}
-
 	return (
-		<div className={styles.form}>
-			{draft.map((benefit, index) => (
-				<div className={styles.itemCard} key={index}>
-					<div className={styles.itemHead}>
-						<span className={styles.itemBadge}>혜택 카드 {index + 1}</span>
-						<button
-							type="button"
-							className={styles.removeBtn}
-							onClick={() => removeBenefit(index)}
-							title="삭제"
-						>
-							<i className="fas fa-trash" />
-						</button>
-					</div>
-					<TextField
-						label="카드 제목"
-						value={benefit.title}
-						onChange={(v) => updateBenefit(index, { title: v })}
-					/>
-					<StringList
-						label="혜택 목록"
-						items={benefit.items}
-						onChange={(items) => updateBenefit(index, { items })}
-					/>
-					<TextField
-						label="아이콘 (Font Awesome 클래스명, 예: fa-briefcase)"
-						value={benefit.icon}
-						onChange={(v) => updateBenefit(index, { icon: v })}
-					/>
-				</div>
-			))}
-			<button
-				type="button"
-				className={styles.addBtn}
-				onClick={() => setDraft([...draft, emptyBenefit()])}
-			>
-				<i className="fas fa-plus" />
-				혜택 카드 추가
-			</button>
-			<SaveBar onSave={save} saving={saving} success={success} error={error} />
-		</div>
+		<>
+			<div className={styles.items}>
+				{draft.map((benefit, index) => (
+					<ItemCard
+						key={index}
+						title={benefit.title || `혜택 카드 ${index + 1}`}
+						items={draft}
+						index={index}
+						onChange={setDraft}
+					>
+						<TextField
+							label="카드 제목"
+							placeholder="예: 취업 지원"
+							value={benefit.title}
+							onChange={(title) => updateBenefit(index, { title })}
+						/>
+						<IconPicker value={benefit.icon} onChange={(icon) => updateBenefit(index, { icon })} />
+						<StringList
+							label="혜택 내용"
+							placeholder="예: 모의면접·1:1 컨설팅"
+							addLabel="내용 추가"
+							items={benefit.items}
+							onChange={(items) => updateBenefit(index, { items })}
+						/>
+					</ItemCard>
+				))}
+				<AddButton label="혜택 카드 추가" onClick={() => setDraft([...draft, emptyBenefit()])} />
+			</div>
+			<SaveBar state={state} />
+		</>
 	);
 }

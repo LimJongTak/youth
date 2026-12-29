@@ -1,0 +1,147 @@
+@use "../../styles/tokens" as t;
+@use "../ui/console" as c;
+
+.steps {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: step;
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
+
+	li {
+		position: relative;
+		padding-left: 38px;
+		counter-increment: step;
+
+		&::before {
+			content: counter(step);
+			position: absolute;
+			left: 0;
+			top: 0;
+			display: grid;
+			place-items: center;
+			width: 25px;
+			height: 25px;
+			border-radius: 50%;
+			background: t.$accent-tint;
+			color: c.$primary-hover;
+			font-size: 0.78rem;
+			font-weight: 700;
+		}
+	}
+
+	strong {
+		font-size: 0.88rem;
+	}
+
+	p {
+		margin: 2px 0 10px;
+		font-size: 0.78rem;
+		color: c.$mute;
+	}
+
+	li:nth-child(2) p {
+		margin-bottom: 0;
+	}
+}
+
+.drop {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	margin-top: 8px;
+	padding: 24px 16px;
+	border: 1.5px dashed c.$line-strong;
+	border-radius: c.$radius;
+	font-size: 0.76rem;
+	color: c.$mute;
+}
+
+.dropActive {
+	border-color: c.$primary;
+	background: t.$accent-tint;
+}
+
+.summary {
+	margin: 0;
+	font-size: 0.9rem;
+	color: t.$text;
+
+	span {
+		display: block;
+		font-size: 0.75rem;
+		color: c.$mute;
+	}
+}
+
+.errors {
+	margin-top: 4px;
+	padding-left: 16px;
+	list-style: disc;
+}
+
+.duplicate {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 0.8rem;
+	font-weight: 700;
+
+	input {
+		width: 16px;
+		height: 16px;
+		accent-color: c.$primary;
+	}
+}
+
+.preview {
+	max-height: 280px;
+	overflow-y: auto;
+	border: 1px solid c.$line;
+	border-radius: c.$radius;
+
+	li {
+		display: grid;
+		grid-template-columns: 9px 150px minmax(0, 1fr);
+		align-items: start;
+		gap: 12px;
+		padding: 9px 12px;
+		border-bottom: 1px solid c.$line;
+		font-size: 0.8rem;
+
+		&:last-child {
+			border-bottom: none;
+		}
+	}
+
+	small {
+		display: block;
+		font-size: 0.74rem;
+		color: c.$mute;
+	}
+}
+
+.dot {
+	width: 9px;
+	height: 9px;
+	margin-top: 6px;
+	border-radius: 50%;
+	background: t.$accent;
+}
+
+.when {
+	font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: c.$bp-narrow) {
+	.preview li {
+		grid-template-columns: 9px minmax(0, 1fr);
+
+		span:last-child {
+			grid-column: 2;
+		}
+	}
+}

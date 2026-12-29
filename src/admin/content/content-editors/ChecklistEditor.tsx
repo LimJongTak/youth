@@ -1,27 +1,25 @@
 import { useSectionDraft } from "./useSectionDraft";
 import { SaveBar } from "./Field";
 import { RepeatableList } from "./RepeatableList";
-import styles from "./shared.module.scss";
 
-// "모집대상 확인" 자가 체크리스트 항목 편집 폼.
+// "나도 신청할 수 있을까?"(모집대상 확인) 항목 편집 폼.
 export function ChecklistEditor() {
-	const { draft, setDraft, save, saving, success, error } = useSectionDraft("checklist");
+	const { draft, setDraft, state } = useSectionDraft("checklist");
 
 	return (
-		<div className={styles.form}>
+		<>
 			<RepeatableList
 				items={draft}
 				onChange={setDraft}
 				fields={[
-					{ key: "title", label: "항목 제목" },
+					{ key: "title", label: "조건", placeholder: "예: 만 19~34세, 미취업 청년" },
 					{ key: "desc", label: "설명", type: "textarea" },
-					{ key: "defaultChecked", label: "처음부터 체크되어 있음", type: "checkbox" },
 				]}
 				emptyItem={() => ({ title: "", desc: "", defaultChecked: false })}
-				itemLabel={(item, i) => item.title || `체크 항목 ${i + 1}`}
-				addLabel="체크 항목 추가"
+				itemLabel={(item, i) => item.title || `조건 ${i + 1}`}
+				addLabel="조건 추가"
 			/>
-			<SaveBar onSave={save} saving={saving} success={success} error={error} />
-		</div>
+			<SaveBar state={state} />
+		</>
 	);
 }

@@ -1,45 +1,74 @@
 @use "../../styles/tokens" as t;
+@use "../ui/console" as c;
 
-.list {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
+.split {
+	display: grid;
+	grid-template-columns: 200px minmax(0, 820px);
+	align-items: start;
+	gap: 20px;
 }
 
-.card {
-	background: t.$card;
-	border: 1px solid t.$border;
-	border-radius: t.$radius-lg;
-	box-shadow: t.$shadow-sm;
-	overflow: hidden;
+.menu {
+	position: sticky;
+	top: 92px;
+
+	div {
+		margin-bottom: 14px;
+	}
+
+	p {
+		margin: 0 0 4px;
+		padding: 0 12px;
+		font-size: 0.72rem;
+		font-weight: 700;
+		color: c.$mute;
+	}
+
+	button {
+		display: block;
+		width: 100%;
+		min-height: 38px;
+		padding: 0 12px;
+		border: none;
+		border-radius: c.$radius;
+		background: transparent;
+		font-size: 0.83rem;
+		text-align: left;
+		color: t.$text;
+		cursor: pointer;
+
+		&:hover {
+			background: #e9e6e2;
+		}
+
+		&[aria-current] {
+			background: #fff;
+			box-shadow: inset 0 0 0 1px c.$line-strong;
+			font-weight: 700;
+			color: c.$primary-hover;
+		}
+	}
 }
 
-.head {
-	width: 100%;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	padding: 16px 18px;
-	background: none;
-	border: none;
-	cursor: pointer;
-	text-align: left;
+.mobileMenu {
+	display: none;
 }
 
-.headTitle {
-	font-weight: 800;
-	font-size: 0.95rem;
-	color: t.$ink;
-}
+@media (max-width: 1080px) {
+	.split {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 14px;
+	}
 
-.headHint {
-	display: block;
-	font-size: 0.74rem;
-	color: t.$text-mute;
-	font-weight: 400;
-	margin-top: 2px;
-}
+	.menu {
+		display: none;
+	}
 
-.body {
-	padding: 0 18px 18px;
+	.mobileMenu {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		font-size: 0.8rem;
+		font-weight: 700;
+	}
 }

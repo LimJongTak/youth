@@ -1,4 +1,5 @@
 @use "../../styles/tokens" as t;
+@use "../ui/console" as c;
 
 .picker {
 	display: flex;
@@ -18,8 +19,8 @@
 	flex-direction: column;
 	gap: 10px;
 	padding: 14px;
-	border: 1px solid t.$border;
-	border-radius: t.$radius-md;
+	border: 1px solid c.$line;
+	border-radius: c.$radius;
 	background: #fff;
 }
 
@@ -37,7 +38,7 @@
 .ratioBadge {
 	padding: 2px 8px;
 	border-radius: 999px;
-	background: t.$accent;
+	background: c.$primary;
 	color: #fff;
 	font-size: 0.68rem;
 	font-weight: 700;
@@ -46,12 +47,12 @@
 .slotWhere {
 	margin: -4px 0 0;
 	font-size: 0.74rem;
-	color: t.$text-mute;
+	color: c.$mute;
 }
 
 .drop {
 	position: relative;
-	border-radius: t.$radius-sm;
+	border-radius: c.$radius;
 	outline: 2px dashed transparent;
 	outline-offset: 3px;
 	transition: outline-color 0.15s ease;
@@ -84,7 +85,7 @@
 	top: auto;
 	width: 100%;
 	height: 100%;
-	border-radius: t.$radius-sm;
+	border-radius: c.$radius;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -98,49 +99,37 @@
 	gap: 8px;
 }
 
-.uploadBtn,
-.removeBtn {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	border-radius: 999px;
-	padding: 8px 14px;
-	font-family: inherit;
-	font-size: 0.78rem;
-	font-weight: 700;
-	cursor: pointer;
-
-	&:disabled {
-		opacity: 0.6;
-		cursor: progress;
-	}
-}
-
-.uploadBtn {
-	border: none;
-	background: t.$accent;
-	color: #fff;
-}
-
-.removeBtn {
-	border: 1px solid t.$border;
-	background: #fff;
-	color: t.$text-mute;
-}
-
 .dropHint {
 	font-size: 0.7rem;
-	color: t.$text-faint;
+	color: c.$mute;
 }
 
 .hiddenInput {
 	display: none;
 }
 
-.spec {
+.recommend {
 	margin: 0;
+	font-size: 0.75rem;
+	line-height: 1.5;
+	color: c.$mute;
+
+	b {
+		color: t.$ink;
+	}
+}
+
+.details summary {
+	font-size: 0.75rem;
+	font-weight: 700;
+	color: c.$primary;
+	cursor: pointer;
+}
+
+.spec {
+	margin: 8px 0 0;
 	padding: 10px 12px 10px 28px;
-	border-radius: t.$radius-sm;
+	border-radius: c.$radius;
 	background: t.$accent-tint;
 	list-style: disc;
 	display: flex;
@@ -148,11 +137,8 @@
 	gap: 3px;
 	font-size: 0.74rem;
 	line-height: 1.5;
-	color: t.$text-mute;
+	color: c.$mute;
 
-	b {
-		color: t.$accent-dark;
-	}
 }
 
 .notice,
@@ -167,7 +153,7 @@
 }
 
 .error {
-	color: t.$coral;
+	color: c.$danger;
 }
 
 .presetBlock {
@@ -183,7 +169,7 @@
 
 	small {
 		font-weight: 500;
-		color: t.$text-mute;
+		color: c.$mute;
 	}
 }
 
@@ -199,7 +185,7 @@
 	gap: 6px;
 	padding: 5px 5px 7px;
 	border: 2px solid transparent;
-	border-radius: t.$radius-md;
+	border-radius: c.$radius;
 	background: t.$surface-2;
 	font-family: inherit;
 	cursor: pointer;
@@ -232,7 +218,7 @@
 	font-weight: 700;
 	padding: 1px 6px;
 	border-radius: 999px;
-	background: t.$accent;
+	background: c.$primary;
 	color: #fff;
 }
 

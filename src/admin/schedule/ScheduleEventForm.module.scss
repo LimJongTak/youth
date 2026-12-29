@@ -1,89 +1,73 @@
 @use "../../styles/tokens" as t;
-
-.modeToggle {
-	display: flex;
-	gap: 6px;
-	background: t.$bg;
-	padding: 4px;
-	border-radius: 999px;
-	width: fit-content;
-}
-
-.modeBtn {
-	border: none;
-	background: transparent;
-	padding: 8px 16px;
-	border-radius: 999px;
-	font-family: inherit;
-	font-weight: 700;
-	font-size: 0.8rem;
-	color: t.$text-mute;
-	cursor: pointer;
-
-	&.active {
-		background: t.$ink;
-		color: #fff;
-	}
-}
+@use "../ui/console" as c;
 
 .colorRow {
 	display: flex;
 	align-items: center;
-	gap: 10px;
-	height: 38px;
+	flex-wrap: wrap;
+	gap: 9px;
 }
 
-.colorInput {
-	flex: 0 0 auto;
-	width: 38px;
-	height: 32px;
-	padding: 2px;
-	border: 1px solid t.$border;
-	border-radius: t.$radius-sm;
-	background: #fff;
+.swatch {
+	width: 30px;
+	height: 30px;
+	padding: 0;
+	border: 3px solid #fff;
+	border-radius: 50%;
+	box-shadow: 0 0 0 1px c.$line-strong;
 	cursor: pointer;
+
+	&[aria-pressed="true"] {
+		box-shadow: 0 0 0 2px t.$ink;
+	}
+
+	&:focus-visible {
+		border-radius: 50%;
+	}
 }
 
-.colorValue {
-	font-size: 0.82rem;
-	color: t.$text-mute;
-	font-family: monospace;
+.customColor {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	margin-left: 6px;
+	font-size: 0.78rem;
+	font-weight: 400;
+	cursor: pointer;
+
+	input {
+		width: 34px;
+		height: 30px;
+		padding: 2px;
+		border: 1px solid c.$line-strong;
+		border-radius: 6px;
+		background: #fff;
+		cursor: pointer;
+	}
 }
 
 .dateList {
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
-	margin-bottom: 8px;
 }
 
 .dateRow {
 	display: flex;
 	align-items: center;
-	gap: 8px;
 	flex-wrap: wrap;
+	gap: 8px;
+	padding: 8px;
+	border-radius: c.$radius;
+	background: c.$bg;
 
-	input,
-	select {
-		flex: 1 1 150px;
-		min-width: 0;
-		border: 1px solid t.$border;
-		border-radius: t.$radius-sm;
-		padding: 9px 12px;
-		font-size: 0.88rem;
-		font-family: inherit;
-		color: t.$text;
-		background: #fff;
-
-		&:focus {
-			outline: 2px solid t.$accent;
-			outline-offset: 1px;
-		}
+	input {
+		flex: 1 1 140px;
 	}
 }
 
 .dateRow .timeInput {
-	flex: 1 1 190px;
+	flex: 1 1 170px;
 }
 
 // 시/분 드롭다운 두 개를 한 줄로.
@@ -96,59 +80,33 @@
 		flex: 1 1 0;
 		min-width: 0;
 		padding-left: 8px;
-		padding-right: 8px;
-	}
-
-	select:disabled {
-		color: t.$text-faint;
-		background: t.$bg;
+		padding-right: 4px;
 	}
 }
 
 .timeSep {
 	flex: 0 0 auto;
-	color: t.$text-faint;
 	font-size: 0.8rem;
-}
-
-.removeDateBtn {
-	flex: 0 0 auto;
-	width: 30px;
-	height: 30px;
-	border-radius: 8px;
-	border: 1px solid t.$border;
-	background: #fff;
-	color: t.$text-mute;
-	cursor: pointer;
-
-	&:hover {
-		color: t.$coral;
-		border-color: t.$coral;
-	}
+	color: c.$mute;
 }
 
 .addDateBtn {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	border: 1px dashed t.$border;
-	background: transparent;
-	border-radius: t.$radius-sm;
-	padding: 8px 14px;
-	font-family: inherit;
-	font-weight: 700;
-	font-size: 0.8rem;
-	color: t.$text-mute;
-	cursor: pointer;
-
-	&:hover {
-		color: t.$ink;
-		border-color: t.$ink;
-	}
+	align-self: flex-start;
 }
 
-.seriesHint {
-	margin: 8px 0 0;
-	font-size: 0.78rem;
-	color: t.$text-mute;
+// 폼이 길어도 저장 버튼이 항상 보이도록 모달 아래쪽에 붙여둔다.
+.footer {
+	position: sticky;
+	bottom: -20px;
+	margin: 0 -20px -20px;
+	padding: 14px 20px;
+	border-top: 1px solid c.$line;
+	background: #fff;
+}
+
+@media (max-width: c.$bp-narrow) {
+	.footer {
+		bottom: -16px;
+		margin: 0 -16px -16px;
+	}
 }

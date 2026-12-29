@@ -15,6 +15,7 @@ import {
 	type CoverKind,
 } from "../../lib/coverImage";
 import { CourseArt } from "../../components/home/CourseArt";
+import ui from "../ui/ui.module.scss";
 import styles from "./CoverPicker.module.scss";
 
 // 과정 이미지 설정 — 공개 사이트의 두 군데 이미지를 각각 업로드한다.
@@ -160,7 +161,7 @@ function UploadSlot({ kind, image, preview, onChange }: UploadSlotProps) {
 			<div className={styles.slotActions}>
 				<button
 					type="button"
-					className={styles.uploadBtn}
+					className={`${ui.btn} ${ui.small}`}
 					onClick={() => inputRef.current?.click()}
 					disabled={busy}
 				>
@@ -170,7 +171,7 @@ function UploadSlot({ kind, image, preview, onChange }: UploadSlotProps) {
 				{image && (
 					<button
 						type="button"
-						className={styles.removeBtn}
+						className={`${ui.btn} ${ui.small}`}
 						onClick={() => {
 							setNotice(null);
 							onChange(undefined);
@@ -190,21 +191,21 @@ function UploadSlot({ kind, image, preview, onChange }: UploadSlotProps) {
 				/>
 			</div>
 
-			<ul className={styles.spec}>
-				<li>
-					권장 <b>{spec.recommended}</b> ({spec.ratioLabel}) · 최소 {spec.minWidth}×{spec.minHeight}px
-				</li>
-				<li>
-					{COVER_ACCEPT_LABEL} · 최대 {COVER_MAX_FILE_MB}MB
-				</li>
-				{spec.tips.map((tip) => (
-					<li key={tip}>{tip}</li>
-				))}
-				<li>
-					비율이 다르면 가운데 기준으로 잘리고, {spec.outputWidth}×{spec.outputHeight}px WebP(최대{" "}
-					{spec.maxOutputKB}KB)로 자동 최적화돼 저장돼요.
-				</li>
-			</ul>
+			<p className={styles.recommend}>
+				권장 크기 <b>{spec.recommended}</b> · {COVER_ACCEPT_LABEL} · 최대 {COVER_MAX_FILE_MB}MB
+			</p>
+			<details className={styles.details}>
+				<summary>이미지 준비 도움말</summary>
+				<ul className={styles.spec}>
+					<li>
+						최소 {spec.minWidth}×{spec.minHeight}px 이상이어야 해요.
+					</li>
+					{spec.tips.map((tip) => (
+						<li key={tip}>{tip}</li>
+					))}
+					<li>비율({spec.ratioLabel})이 다르면 가운데를 기준으로 자르고, 용량은 자동으로 줄여서 저장해요.</li>
+				</ul>
+			</details>
 
 			{notice && <p className={styles.notice}>{notice}</p>}
 			{error && <p className={styles.error}>{error}</p>}

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { collection, limit, onSnapshot, orderBy, query, Timestamp } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { EmptyState } from "../../components/common/EmptyState";
+import ui from "../ui/ui.module.scss";
+import { useAuditLog } from "../useAuditLog";
 import { buildBuckets, PERIOD_CONFIG, type Period } from "./dateBuckets";
 import styles from "./AnalyticsPanel.module.scss";
 
@@ -12,78 +14,22 @@ interface AnalyticsEvent {
 	at: Timestamp | null;
 }
 
-interface AuditEntry {
-	uid: string;
-	section: string;
-	at: Timestamp | null;
-}
-
-const sectionLabel: Record<string, string> = {
-	hero: "히어로",
-	about: "프로그램 안내",
-	checklist: "모집대상 체크리스트",
-	commonCourse: "공통과정",
-	tracks: "커리큘럼 트랙",
-	benefits: "참여 혜택",
-	journey: "참여 여정",
-	applySteps: "신청 방법",
-	contact: "문의처",
-};
-
-function formatDate(ts: Timestamp | null) {
-	if (!ts) return "방금 전";
-	return ts.toDate().toLocaleString("ko-KR", {
-		month: "2-digit",
-		day: "2-digit",
-		hour: "2-digit",
-		minute: "2-digit",
-	});
-}
-
-// 그래프 최고값을 그대로 쓰지 않고 "깔끔한" 값(1/2/5 × 10^n)으로 올림 —
-// 유일하게 표시하는 눈금 라벨이 읽기 편한 숫자가 되도록.
-function niceCeil(value: number): number {
-	if (value <= 0) return 1;
-	const exp = Math.floor(Math.log10(value));
-	const base = 10 ** exp;
-	const fraction = value / base;
-	const niceFraction = fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 5 ? 5 : 10;
-	return niceFraction * base;
-}
-
 export function AnalyticsPanel() {
-	const [events, setEvents] = useState<AnalyticsEvent[]>([]);
-	const [auditLog, setAuditLog] = useState<AuditEntry[]>([]);
-	const [usernames, setUsernames] = useState<Record<string, string>>({});
+	const [events, setEvents] = useState<AnalyticsEvent[] | null>(null);
+	const { items: auditItems, loading: auditLoading } = useAuditLog(20);
 	const [period, setPeriod] = useState<Period>("day");
 
-	// 방문 통계(analyticsEvents)와 콘텐츠 변경 이력(auditLog)을 Firestore와
-	// 실시간 동기화. 이 통계 탭 하나가 관리자 화면의 "주요 기능" 중 하나다.
+	// 방문 통계(analyticsEvents)를 Firestore와 실시간 동기화.
 	useEffect(() => {
 		// 진짜 페이지네이션이 아니라 실용적인 상한선일 뿐 — 지금 트래픽
 		// 수준에서는 문제없다. 나중에 방문자가 훨씬 늘어나면 "최근 N건을
 		// 가져와 클라이언트에서 구간 나누기" 대신 서버 쪽 날짜 범위 쿼리로
 		// 바꿔야 한다.
-		const unsubEvents = onSnapshot(
+		return onSnapshot(
 			query(collection(db, "analyticsEvents"), orderBy("at", "desc"), limit(3000)),
 			(snap) => setEvents(snap.docs.map((d) => d.data() as AnalyticsEvent)),
+			() => setEvents([]),
 		);
-		const unsubAudit = onSnapshot(
-			query(collection(db, "auditLog"), orderBy("at", "desc"), limit(20)),
-			(snap) => setAuditLog(snap.docs.map((d) => d.data() as AuditEntry)),
-		);
-		const unsubUsers = onSnapshot(collection(db, "users"), (snap) => {
-			const map: Record<string, string> = {};
-			snap.docs.forEach((d) => {
-				map[d.id] = d.data().username;
-			});
-			setUsernames(map);
-		});
-		return () => {
-			unsubEvents();
-			unsubAudit();
-			unsubUsers();
-		};
 	}, []);
 
 	const buckets = useMemo(() => buildBuckets(period), [period]);
@@ -93,7 +39,7 @@ export function AnalyticsPanel() {
 	const series = useMemo(
 		() =>
 			buckets.map((bucket) => {
-				const count = events.filter((e) => {
+				const count = (events ?? []).filter((e) => {
 					if (e.name !== "page_view" || !e.at) return false;
 					const at = e.at.toDate();
 					return at >= bucket.start && at < bucket.end;
@@ -104,7 +50,8 @@ export function AnalyticsPanel() {
 	);
 
 	const maxCount = Math.max(1, ...series.map((s) => s.count));
-	const axisMax = niceCeil(maxCount);
+	// 가장 높은 막대 위에 숫자를 적을 자리를 조금 남긴다.
+	const axisMax = maxCount * 1.15;
 	const peakIndex = series.reduce(
 		(best, s, i) => (s.count > series[best].count ? i : best),
 		0,
@@ -116,7 +63,7 @@ export function AnalyticsPanel() {
 	const windowEnd = buckets[buckets.length - 1].end;
 	const windowEvents = useMemo(
 		() =>
-			events.filter((e) => {
+			(events ?? []).filter((e) => {
 				if (!e.at) return false;
 				const at = e.at.toDate();
 				return at >= windowStart && at < windowEnd;
@@ -131,108 +78,136 @@ export function AnalyticsPanel() {
 	const applyClicks = counts.apply_click ?? 0;
 	const kakaoClicks = counts.kakao_click ?? 0;
 	const appInstalls = counts.app_installed ?? 0;
-	const hasAnyEvents = events.length > 0;
+	const range = PERIOD_CONFIG[period].rangeLabel;
+	const stats = [
+		{ label: "사이트 방문", value: pageViews.toLocaleString(), hint: "사이트를 연 횟수" },
+		{ label: "신청 버튼 클릭", value: applyClicks.toLocaleString(), hint: "신청 페이지로 이동한 횟수" },
+		{
+			label: "방문 대비 신청 클릭",
+			value: pageViews > 0 ? `${Math.round((applyClicks / pageViews) * 100)}%` : "-",
+			hint: "방문 100번당 신청 버튼을 누른 비율",
+		},
+		{ label: "카카오톡 문의 클릭", value: kakaoClicks.toLocaleString(), hint: "오픈채팅으로 이동한 횟수" },
+		{ label: "앱 설치", value: appInstalls.toLocaleString(), hint: "Android·PC만 집계돼요" },
+	];
+
+	if (!events) {
+		return (
+			<p className={ui.loading}>
+				<i className="fas fa-spinner fa-spin" aria-hidden="true" />
+				통계를 불러오는 중이에요
+			</p>
+		);
+	}
 
 	return (
 		<div>
-			<div className={styles.disclosure}>
-				<i className="fas fa-info-circle" />
-				<span>
-					외부 서비스 없이 사이트 자체(Firestore)에 기록되는 최소한의 방문·클릭
-					통계입니다. 최근 최대 3,000건 기준입니다.
-				</span>
-			</div>
-
-			<div className={styles.chartCard}>
-				<div className={styles.chartHead}>
-					<h3>기간별 방문 추이</h3>
-					<div className={styles.periodTabs} role="tablist">
-						{(Object.keys(PERIOD_CONFIG) as Period[]).map((p) => (
-							<button
-								key={p}
-								type="button"
-								role="tab"
-								aria-selected={period === p}
-								className={`${styles.periodTab} ${period === p ? styles.periodTabActive : ""}`}
-								onClick={() => setPeriod(p)}
-							>
-								{PERIOD_CONFIG[p].label}
-							</button>
-						))}
-					</div>
-				</div>
-
-				{hasAnyEvents ? (
-					<>
-						<div className={styles.plotArea}>
-							{series.map((bucket, i) => {
-								const heightPct = (bucket.count / axisMax) * 100;
-								return (
-									<div className={styles.barCol} key={bucket.label + i}>
-										{i === peakIndex && bucket.count > 0 && (
-											<span className={styles.barValue}>{bucket.count.toLocaleString()}</span>
-										)}
-										<button
-											type="button"
-											className={styles.barHit}
-											style={{ height: `${Math.max(heightPct, 1.5)}%` }}
-										>
-											<span className={styles.tooltip}>
-												{bucket.label} · {bucket.count.toLocaleString()}건
-											</span>
-										</button>
-									</div>
-								);
-							})}
-						</div>
-						<div className={styles.axisLabels}>
-							{series.map((bucket, i) => (
-								<span className={styles.axisLabel} key={bucket.label + i}>
-									{bucket.label}
-								</span>
-							))}
-						</div>
-					</>
-				) : (
-					<EmptyState icon="calendar" message="아직 기록된 방문 데이터가 없습니다." />
-				)}
-			</div>
-
-			<div className={styles.statGrid}>
-				<div className={styles.statCard}>
-					<strong>{pageViews.toLocaleString()}</strong>
-					<span>{PERIOD_CONFIG[period].rangeLabel} 방문</span>
-				</div>
-				<div className={styles.statCard}>
-					<strong>{applyClicks.toLocaleString()}</strong>
-					<span>{PERIOD_CONFIG[period].rangeLabel} 신청 버튼 클릭</span>
-				</div>
-				<div className={styles.statCard}>
-					<strong>{kakaoClicks.toLocaleString()}</strong>
-					<span>{PERIOD_CONFIG[period].rangeLabel} 카카오톡 클릭</span>
-				</div>
-				<div className={styles.statCard}>
-					<strong>{pageViews > 0 ? `${Math.round((applyClicks / pageViews) * 100)}%` : "-"}</strong>
-					<span>방문 대비 신청 전환율</span>
-				</div>
-				<div className={styles.statCard}>
-					<strong>{appInstalls.toLocaleString()}</strong>
-					<span>{PERIOD_CONFIG[period].rangeLabel} 앱 설치 (Android/PC만 집계)</span>
+			<div className={ui.toolbar}>
+				<div className={ui.segmented} role="group" aria-label="통계 기간">
+					{(Object.keys(PERIOD_CONFIG) as Period[]).map((p) => (
+						<button
+							key={p}
+							type="button"
+							className={ui.segment}
+							aria-pressed={period === p}
+							onClick={() => setPeriod(p)}
+						>
+							{PERIOD_CONFIG[p].rangeLabel}
+						</button>
+					))}
 				</div>
 			</div>
 
-			<h3 className={styles.subhead}>최근 콘텐츠 변경 이력</h3>
-			<div className={styles.list}>
-				{auditLog.map((entry, i) => (
-					<div className={styles.row} key={i}>
-						<i className="fas fa-pen" />
-						<span className={styles.who}>{usernames[entry.uid] ?? "알 수 없음"}</span>
-						<span className={styles.what}>{sectionLabel[entry.section] ?? entry.section}</span>
-						<span className={styles.when}>{formatDate(entry.at)}</span>
+			<dl className={styles.statGrid}>
+				{stats.map((stat) => (
+					<div className={styles.statCard} key={stat.label}>
+						<dt>{stat.label}</dt>
+						<dd>{stat.value}</dd>
+						<small>{stat.hint}</small>
 					</div>
 				))}
-				{auditLog.length === 0 && <EmptyState icon="book-open" message="변경 이력이 없습니다." />}
-			</div>
+			</dl>
+
+			<section className={`${ui.panel} ${styles.section}`}>
+				<div className={ui.panelHead}>
+					<div>
+						<h2>방문 추이</h2>
+						<p>{range} · 막대에 마우스를 올리면 정확한 숫자가 보여요</p>
+					</div>
+				</div>
+				<div className={ui.panelBody}>
+					{events.length > 0 ? (
+						<>
+							<div className={styles.plotArea}>
+								{series.map((bucket, i) => {
+									const heightPct = (bucket.count / axisMax) * 100;
+									return (
+										<div className={styles.barCol} key={bucket.label + i}>
+											{i === peakIndex && bucket.count > 0 && (
+												<span className={styles.barValue}>{bucket.count.toLocaleString()}</span>
+											)}
+											<button
+												type="button"
+												className={styles.barHit}
+												style={{ height: `${Math.max(heightPct, 1.5)}%` }}
+											>
+												<span className={styles.tooltip}>
+													{bucket.label} · {bucket.count.toLocaleString()}회
+												</span>
+											</button>
+										</div>
+									);
+								})}
+							</div>
+							<div className={styles.axisLabels}>
+								{series.map((bucket, i) => (
+									<span className={styles.axisLabel} key={bucket.label + i}>
+										{bucket.label}
+									</span>
+								))}
+							</div>
+						</>
+					) : (
+						<EmptyState icon="calendar" message="아직 기록된 방문 데이터가 없어요." />
+					)}
+				</div>
+			</section>
+
+			<section className={ui.panel}>
+				<div className={ui.panelHead}>
+					<div>
+						<h2>페이지 문구 수정 기록</h2>
+						<p>최근 20건까지 보여요</p>
+					</div>
+				</div>
+				{auditItems.length > 0 ? (
+					<table className={ui.table}>
+						<thead>
+							<tr>
+								<th>수정한 내용</th>
+								<th>계정</th>
+								<th>시각</th>
+							</tr>
+						</thead>
+						<tbody>
+							{auditItems.map((item) => (
+								<tr key={item.id}>
+									<td>{item.what}</td>
+									<td data-label="계정">{item.who}</td>
+									<td data-label="시각">{item.when}</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				) : (
+					!auditLoading && <EmptyState icon="book-open" message="수정 기록이 없어요." />
+				)}
+			</section>
+
+			<p className={styles.footnote}>
+				이 사이트에 직접 기록한 방문·클릭 수이며, 최근 기록 최대 3,000건으로 계산해요. 방문이 많으면 긴
+				기간의 숫자는 실제보다 적게 보일 수 있어요.
+			</p>
 		</div>
 	);
 }

@@ -1,75 +1,15 @@
 @use "../../styles/tokens" as t;
+@use "../ui/console" as c;
 
-.disclosure {
-	display: flex;
-	gap: 10px;
-	align-items: flex-start;
-	background: t.$accent-tint;
-	border: 1px solid rgba(20, 184, 166, 0.25);
-	border-radius: t.$radius-md;
-	padding: 12px 14px;
-	font-size: 0.8rem;
-	color: t.$text;
-	margin-bottom: 20px;
-
-	i {
-		color: t.$accent-dark;
-		margin-top: 1px;
-	}
-}
-
-.chartCard {
-	background: t.$card;
-	border: 1px solid t.$border;
-	border-radius: t.$radius-md;
-	padding: 18px 20px 12px;
-	box-shadow: t.$shadow-xs;
-	margin-bottom: 20px;
-}
-
-.chartHead {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	flex-wrap: wrap;
-	gap: 10px;
-	margin-bottom: 18px;
-
-	h3 {
-		margin: 0;
-		font-size: 0.92rem;
-	}
-}
-
-.periodTabs {
-	display: flex;
-	gap: 4px;
-	background: t.$bg;
-	padding: 3px;
-	border-radius: 999px;
-}
-
-.periodTab {
-	border: none;
-	background: transparent;
-	padding: 6px 13px;
-	border-radius: 999px;
-	font-weight: 800;
-	font-size: 0.74rem;
-	color: t.$text-mute;
-	cursor: pointer;
-}
-
-.periodTabActive {
-	background: t.$ink;
-	color: #fff;
+.section {
+	margin-bottom: 16px;
 }
 
 .plotArea {
 	display: flex;
 	align-items: flex-end;
 	gap: 4px;
-	height: 140px;
+	height: 190px;
 }
 
 .barCol {
@@ -94,17 +34,17 @@
 .barHit {
 	position: relative;
 	width: 100%;
-	max-width: 24px;
+	max-width: 34px;
 	border: none;
 	padding: 0;
 	cursor: pointer;
-	background: t.$accent;
+	background: c.$primary;
 	border-radius: 4px 4px 0 0;
 	transition: background-color 0.15s ease;
 
 	&:hover,
 	&:focus-visible {
-		background: t.$accent-dark;
+		background: c.$primary-hover;
 	}
 }
 
@@ -142,7 +82,7 @@
 	min-width: 0;
 	text-align: center;
 	font-size: 0.62rem;
-	color: t.$text-faint;
+	color: c.$mute;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -150,88 +90,45 @@
 
 .statGrid {
 	display: grid;
-	grid-template-columns: repeat(2, 1fr);
+	grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
 	gap: 12px;
-	margin-bottom: 28px;
+	margin: 0 0 16px;
 }
 
 .statCard {
-	background: t.$card;
-	border: 1px solid t.$border;
-	border-radius: t.$radius-md;
-	padding: 16px;
-	box-shadow: t.$shadow-xs;
+	@include c.panel;
+	padding: 16px 18px;
 
-	strong {
-		display: block;
-		font-size: 1.5rem;
-		font-family: t.$font-head;
-		color: t.$ink;
-	}
-
-	span {
+	dt {
 		font-size: 0.78rem;
-		color: t.$text-mute;
+		font-weight: 700;
+	}
+
+	dd {
+		margin: 4px 0 2px;
+		font-size: 1.6rem;
+		font-weight: 700;
+		line-height: 1.25;
+	}
+
+	small {
+		font-size: 0.72rem;
+		color: c.$mute;
 	}
 }
 
-.subhead {
-	font-size: 0.9rem;
-	margin-bottom: 10px;
+.footnote {
+	margin: 12px 2px 0;
+	font-size: 0.75rem;
+	color: c.$mute;
 }
 
-.list {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-}
-
-.row {
-	background: t.$card;
-	border: 1px solid t.$border;
-	border-radius: t.$radius-sm;
-	padding: 10px 14px;
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	font-size: 0.82rem;
-
-	i {
-		color: t.$text-faint;
-	}
-}
-
-.who {
-	font-weight: 800;
-	color: t.$ink;
-}
-
-.what {
-	color: t.$text-mute;
-}
-
-.when {
-	margin-left: auto;
-	font-size: 0.74rem;
-	color: t.$text-faint;
-}
-
-.empty {
-	font-size: 0.82rem;
-	color: t.$text-mute;
-}
-
-@media (max-width: 480px) {
+@media (max-width: c.$bp-narrow) {
 	.statGrid {
-		grid-template-columns: 1fr;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 
 	.axisLabel {
-		font-size: 0.56rem;
-	}
-
-	.chartHead {
-		flex-direction: column;
-		align-items: flex-start;
+		font-size: 0.5rem;
 	}
 }

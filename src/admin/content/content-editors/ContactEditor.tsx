@@ -1,42 +1,39 @@
 import { useSectionDraft } from "./useSectionDraft";
-import { TextField, SaveBar } from "./Field";
+import { SaveBar, TextField, UrlField } from "./Field";
 import styles from "./shared.module.scss";
 
 // 문의처(기관명/이메일/주소/카카오톡·공식 페이지 링크) 편집 폼.
 export function ContactEditor() {
-	const { draft, setDraft, save, saving, success, error } = useSectionDraft("contact");
+	const { draft, setDraft, state } = useSectionDraft("contact");
 
 	return (
-		<div className={styles.form}>
-			<TextField
-				label="기관명"
-				value={draft.org}
-				onChange={(v) => setDraft({ ...draft, org: v })}
-			/>
-			<TextField
-				label="이메일"
-				type="email"
-				value={draft.email}
-				onChange={(v) => setDraft({ ...draft, email: v })}
-			/>
-			<TextField
-				label="주소"
-				value={draft.address}
-				onChange={(v) => setDraft({ ...draft, address: v })}
-			/>
-			<TextField
-				label="공식 홈페이지 링크"
-				type="url"
-				value={draft.officialUrl}
-				onChange={(v) => setDraft({ ...draft, officialUrl: v })}
-			/>
-			<TextField
-				label="카카오톡 오픈채팅 링크"
-				type="url"
-				value={draft.kakaoUrl}
-				onChange={(v) => setDraft({ ...draft, kakaoUrl: v })}
-			/>
-			<SaveBar onSave={save} saving={saving} success={success} error={error} />
-		</div>
+		<>
+			<div className={styles.items}>
+				<TextField label="기관명" value={draft.org} onChange={(org) => setDraft({ ...draft, org })} />
+				<TextField
+					label="이메일"
+					type="email"
+					value={draft.email}
+					onChange={(email) => setDraft({ ...draft, email })}
+				/>
+				<TextField
+					label="주소"
+					value={draft.address}
+					onChange={(address) => setDraft({ ...draft, address })}
+				/>
+				<UrlField
+					label="카카오톡 오픈채팅 링크"
+					hint="사이트의 모든 카카오톡 문의 버튼이 이 주소로 연결돼요."
+					value={draft.kakaoUrl}
+					onChange={(kakaoUrl) => setDraft({ ...draft, kakaoUrl })}
+				/>
+				<UrlField
+					label="공식 홈페이지 링크"
+					value={draft.officialUrl}
+					onChange={(officialUrl) => setDraft({ ...draft, officialUrl })}
+				/>
+			</div>
+			<SaveBar state={state} />
+		</>
 	);
 }

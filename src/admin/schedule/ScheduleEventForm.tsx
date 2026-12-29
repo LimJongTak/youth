@@ -3,11 +3,19 @@ import { useCohorts } from "../../context/CohortContext";
 import { cohortName, compareCohortsNewestFirst } from "../../types/cohort";
 import type { ScheduleEvent, ScheduleEventDraft } from "../../types/schedule";
 import { DEFAULT_DOT_COLOR } from "../../lib/schedule";
-// 기수 등록 폼의 필드/버튼 스타일을 그대로 재사용 — 관리자 폼마다 같은
-// CSS를 중복 작성하지 않고도 화면들이 통일된 느낌을 유지한다.
-import styles from "../cohorts/CohortForm.module.scss";
+import ui from "../ui/ui.module.scss";
 import formStyles from "./ScheduleEventForm.module.scss";
 import { TimeSelect } from "./TimeSelect";
+
+// 자주 쓰는 색 — 색상 코드를 몰라도 눌러서 고를 수 있게 한다.
+const COLOR_PRESETS = [
+	{ value: DEFAULT_DOT_COLOR, label: "카라멜" },
+	{ value: "#e5a03a", label: "노랑" },
+	{ value: "#3f9d63", label: "초록" },
+	{ value: "#3b82f6", label: "파랑" },
+	{ value: "#8b5cf6", label: "보라" },
+	{ value: "#ed5151", label: "빨강" },
+];
 
 interface ScheduleEventFormProps {
 	cohortId: string;
@@ -21,6 +29,7 @@ interface ScheduleEventFormProps {
 	 * 날짜면 여러 개. 묶음 수정 시 기존 날짜는 id가 채워져 있고, 새로
 	 * 추가한 날짜는 id가 없다. scope는 수정 범위(이 일정만/묶음 전체). */
 	onSubmit: (events: SubmittedEvent[], scope: "single" | "multi") => void;
+	saving: boolean;
 	onCancel: () => void;
 }
 
@@ -58,6 +67,7 @@ export function ScheduleEventForm({
 	initial,
 	defaultDate,
 	series,
+	saving,
 	onSubmit,
 	onCancel,
 }: ScheduleEventFormProps) {
@@ -144,38 +154,36 @@ export function ScheduleEventForm({
 	}
 
 	return (
-		<form className={styles.form} onSubmit={handleSubmit}>
+		<form className={ui.grid} onSubmit={handleSubmit}>
 			{(!initial || hasSeries) && (
-				<div className={`${styles.field} ${styles.wide}`}>
-					<div className={formStyles.modeToggle} role="tablist">
+				<div className={`${ui.field} ${ui.wide}`}>
+					<div className={ui.segmented} role="group">
 						<button
 							type="button"
-							role="tab"
-							aria-selected={mode === "single"}
-							className={`${formStyles.modeBtn} ${mode === "single" ? formStyles.active : ""}`}
+							aria-pressed={mode === "single"}
+							className={ui.segment}
 							onClick={() => setMode("single")}
 						>
-							{initial ? "이 날짜만 수정" : "하루 · 기간"}
+							{initial ? "이 일정만 수정" : "하루 또는 기간"}
 						</button>
 						<button
 							type="button"
-							role="tab"
-							aria-selected={mode === "multi"}
-							className={`${formStyles.modeBtn} ${mode === "multi" ? formStyles.active : ""}`}
+							aria-pressed={mode === "multi"}
+							className={ui.segment}
 							onClick={() => setMode("multi")}
 						>
-							{initial ? `같은 일정 ${series!.length}개 모두 수정` : "같은 내용 여러 날짜"}
+							{initial ? `같은 일정 ${series!.length}개 모두 수정` : "같은 일정을 여러 날짜에"}
 						</button>
 					</div>
 					{initial && mode === "multi" && (
-						<p className={formStyles.seriesHint}>
+						<p className={ui.hint}>
 							아래 날짜 목록에서 날짜를 추가하거나 빼면, 저장할 때 해당 일정이 함께 추가·삭제돼요.
 						</p>
 					)}
 				</div>
 			)}
 
-			<div className={styles.field}>
+			<div className={ui.field}>
 				<label htmlFor="ev-cohort">과정</label>
 				<select
 					id="ev-cohort"
@@ -190,36 +198,26 @@ export function ScheduleEventForm({
 				</select>
 			</div>
 
-			<div className={styles.field}>
-				<label htmlFor="ev-title">제목 (강의명 또는 일정명)</label>
+			<div className={ui.field}>
+				<label htmlFor="ev-title">
+					제목 <span className={ui.required}>*</span>
+				</label>
 				<input
 					id="ev-title"
 					type="text"
 					required
-					placeholder="예: 공통(교양) 또는 수료식"
+					placeholder="예: AI와 코딩, 수료식"
 					value={common.title}
 					onChange={(e) => setCommon((c) => ({ ...c, title: e.target.value }))}
 				/>
 			</div>
 
-			<div className={styles.field}>
-				<label htmlFor="ev-color">캘린더 점 색상</label>
-				<div className={formStyles.colorRow}>
-					<input
-						id="ev-color"
-						type="color"
-						className={formStyles.colorInput}
-						value={common.color || DEFAULT_DOT_COLOR}
-						onChange={(e) => setCommon((c) => ({ ...c, color: e.target.value }))}
-					/>
-					<span className={formStyles.colorValue}>{common.color || DEFAULT_DOT_COLOR}</span>
-				</div>
-			</div>
-
 			{mode === "single" ? (
 				<>
-					<div className={styles.field}>
-						<label htmlFor="ev-start-date">시작일</label>
+					<div className={ui.field}>
+						<label htmlFor="ev-start-date">
+							시작일 <span className={ui.required}>*</span>
+						</label>
 						<input
 							id="ev-start-date"
 							type="date"
@@ -233,9 +231,9 @@ export function ScheduleEventForm({
 						/>
 					</div>
 
-					<div className={styles.field}>
+					<div className={ui.field}>
 						<label htmlFor="ev-end-date">
-							종료일 <span>(하루짜리면 비워두면 시작일과 같아져요)</span>
+							종료일 <span className={ui.optional}>(하루면 그대로 두세요)</span>
 						</label>
 						<input
 							id="ev-end-date"
@@ -247,37 +245,33 @@ export function ScheduleEventForm({
 					</div>
 
 					{endDate && endDate !== startDate && (
-						<div className={`${styles.field} ${styles.wide}`}>
-							<label>캘린더 표시 방식</label>
-							<div className={formStyles.modeToggle} role="tablist">
+						<div className={`${ui.field} ${ui.wide}`}>
+							<span>사이트 달력 표시 방식</span>
+							<div className={ui.segmented} role="group">
 								<button
 									type="button"
-									role="tab"
-									aria-selected={common.displayStyle !== "bar"}
-									className={`${formStyles.modeBtn} ${
-										common.displayStyle !== "bar" ? formStyles.active : ""
-									}`}
+									aria-pressed={common.displayStyle !== "bar"}
+									className={ui.segment}
 									onClick={() => setCommon((c) => ({ ...c, displayStyle: "dot" }))}
 								>
-									점으로 표시
+									날마다 점으로
 								</button>
 								<button
 									type="button"
-									role="tab"
-									aria-selected={common.displayStyle === "bar"}
-									className={`${formStyles.modeBtn} ${
-										common.displayStyle === "bar" ? formStyles.active : ""
-									}`}
+									aria-pressed={common.displayStyle === "bar"}
+									className={ui.segment}
 									onClick={() => setCommon((c) => ({ ...c, displayStyle: "bar" }))}
 								>
-									막대로 표시
+									이어진 막대로
 								</button>
 							</div>
 						</div>
 					)}
 
-					<div className={styles.field}>
-						<label htmlFor="ev-start-time">시작시간 (수업이 아니면 생략)</label>
+					<div className={ui.field}>
+						<label htmlFor="ev-start-time">
+							시작시간 <span className={ui.optional}>(종일 일정이면 비워두세요)</span>
+						</label>
 						<TimeSelect
 							id="ev-start-time"
 							value={startTime}
@@ -288,16 +282,16 @@ export function ScheduleEventForm({
 						/>
 					</div>
 
-					<div className={styles.field}>
+					<div className={ui.field}>
 						<label htmlFor="ev-end-time">종료시간</label>
 						<TimeSelect id="ev-end-time" value={endTime} after={startTime} onChange={setEndTime} />
 					</div>
 				</>
 			) : (
-				<div className={`${styles.field} ${styles.wide}`}>
+				<div className={`${ui.field} ${ui.wide}`}>
 					<label>
 						날짜·시간 목록{" "}
-						<span>(같은 제목·장소로 등록하되, 날짜마다 시간은 다르게 지정할 수 있어요)</span>
+						<span className={ui.optional}>(같은 제목·장소로 등록하되, 날짜마다 시간은 다르게 지정할 수 있어요)</span>
 					</label>
 					<div className={formStyles.dateList}>
 						{multiRows.map((row, index) => (
@@ -327,7 +321,7 @@ export function ScheduleEventForm({
 								{multiRows.length > 1 && (
 									<button
 										type="button"
-										className={formStyles.removeDateBtn}
+										className={`${ui.iconBtn} ${ui.danger}`}
 										onClick={() => removeMultiRow(index)}
 										aria-label="이 날짜 삭제"
 									>
@@ -337,15 +331,17 @@ export function ScheduleEventForm({
 							</div>
 						))}
 					</div>
-					<button type="button" className={formStyles.addDateBtn} onClick={addMultiRow}>
+					<button type="button" className={`${ui.btn} ${ui.small} ${formStyles.addDateBtn}`} onClick={addMultiRow}>
 						<i className="fas fa-plus" />
 						날짜 추가
 					</button>
 				</div>
 			)}
 
-			<div className={styles.field}>
-				<label htmlFor="ev-location">강의장소</label>
+			<div className={ui.field}>
+				<label htmlFor="ev-location">
+					장소 <span className={ui.optional}>(선택)</span>
+				</label>
 				<input
 					id="ev-location"
 					type="text"
@@ -355,8 +351,10 @@ export function ScheduleEventForm({
 				/>
 			</div>
 
-			<div className={styles.field}>
-				<label htmlFor="ev-instructor">교수/강사</label>
+			<div className={ui.field}>
+				<label htmlFor="ev-instructor">
+					교수/강사 <span className={ui.optional}>(선택)</span>
+				</label>
 				<input
 					id="ev-instructor"
 					type="text"
@@ -366,8 +364,37 @@ export function ScheduleEventForm({
 				/>
 			</div>
 
-			<div className={`${styles.field} ${styles.wide}`}>
-				<label htmlFor="ev-memo">비고</label>
+			<div className={`${ui.field} ${ui.wide}`}>
+				<label htmlFor="ev-color">달력에 표시할 색</label>
+				<div className={formStyles.colorRow}>
+					{COLOR_PRESETS.map((preset) => (
+						<button
+							key={preset.value}
+							type="button"
+							className={formStyles.swatch}
+							style={{ background: preset.value }}
+							title={preset.label}
+							aria-label={preset.label}
+							aria-pressed={(common.color || DEFAULT_DOT_COLOR).toLowerCase() === preset.value}
+							onClick={() => setCommon((c) => ({ ...c, color: preset.value }))}
+						/>
+					))}
+					<label className={formStyles.customColor}>
+						<input
+							id="ev-color"
+							type="color"
+							value={common.color || DEFAULT_DOT_COLOR}
+							onChange={(e) => setCommon((c) => ({ ...c, color: e.target.value }))}
+						/>
+						다른 색
+					</label>
+				</div>
+			</div>
+
+			<div className={`${ui.field} ${ui.wide}`}>
+				<label htmlFor="ev-memo">
+					추가 안내 <span className={ui.optional}>(선택)</span>
+				</label>
 				<textarea
 					id="ev-memo"
 					placeholder="참고사항이 있다면 입력하세요."
@@ -376,20 +403,22 @@ export function ScheduleEventForm({
 				/>
 			</div>
 
-			<div className={styles.actions}>
-				<button type="button" className={styles.btnGhost} onClick={onCancel}>
+			<div className={`${ui.actions} ${formStyles.footer}`}>
+				<button type="button" className={ui.btn} onClick={onCancel} disabled={saving}>
 					취소
 				</button>
 				<button
 					type="submit"
-					className={styles.btnPrimary}
-					disabled={mode === "multi" && validMultiRows.length === 0}
+					className={`${ui.btn} ${ui.primary}`}
+					disabled={saving || (mode === "multi" && validMultiRows.length === 0)}
 				>
-					{initial
-						? mode === "multi"
-							? `${validMultiRows.length || ""}개 날짜 모두 저장`
-							: "저장"
-						: mode === "multi"
+					{saving
+						? "저장 중..."
+						: initial
+							? mode === "multi"
+								? `${validMultiRows.length || ""}개 날짜 모두 저장`
+								: "저장"
+							: mode === "multi"
 							? `${validMultiRows.length || ""}개 날짜에 추가`
 							: "일정 추가"}
 				</button>

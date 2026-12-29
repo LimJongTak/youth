@@ -1,110 +1,60 @@
 @use "../styles/tokens" as t;
+@use "./ui/console" as c;
 
 .page {
 	width: 100%;
 	min-height: 100vh;
-	background: t.$ink;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	padding: 24px;
+	background: c.$sidebar;
 }
 
 .card {
 	width: 100%;
-	max-width: 360px;
+	max-width: 384px;
+	padding: 32px 28px 24px;
+	border-radius: c.$radius-lg;
 	background: t.$card;
-	border-radius: t.$radius-lg;
-	padding: 28px 26px;
-	box-shadow: t.$shadow-lg;
+}
+
+.brand {
+	margin: 0 0 4px;
+	font-size: 0.78rem;
+	font-weight: 700;
+	color: c.$primary;
 }
 
 .title {
-	font-size: 1.1rem;
-	margin-bottom: 2px;
-}
-
-.subtitle {
-	font-size: 0.82rem;
-	margin-bottom: 20px;
-}
-
-.roleTabs {
-	display: flex;
-	gap: 6px;
-	background: t.$bg;
-	padding: 5px;
-	border-radius: 999px;
-	margin-bottom: 18px;
-}
-
-.roleTab {
-	flex: 1;
-	border: none;
-	background: transparent;
-	padding: 9px 4px;
-	border-radius: 999px;
-	font-weight: 800;
-	font-size: 0.76rem;
-	color: t.$text-mute;
-	cursor: pointer;
-}
-
-.roleTabActive {
-	background: t.$ink;
-	color: #fff;
-}
-
-.field {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-	margin-bottom: 14px;
-	font-size: 0.82rem;
-	font-weight: 700;
-	color: t.$text;
-
-	input {
-		border: 1px solid t.$border;
-		border-radius: t.$radius-sm;
-		padding: 10px 12px;
-		font-size: 0.9rem;
-		font-family: inherit;
-
-		&:focus {
-			outline: 2px solid t.$accent;
-			outline-offset: 1px;
-		}
-	}
-}
-
-.error {
-	font-size: 0.78rem;
-	color: t.$coral;
-	margin-bottom: 12px;
+	margin-bottom: 24px;
+	font-size: 1.24rem;
 }
 
 .submit {
-	width: 100%;
-	background: t.$ink;
-	color: #fff;
-	border: none;
-	border-radius: 999px;
-	padding: 11px;
-	font-weight: 700;
+	min-height: 44px;
 	font-size: 0.88rem;
-	cursor: pointer;
+}
 
-	&:disabled {
-		opacity: 0.6;
-		cursor: default;
-	}
+.help {
+	margin: 18px 0 0;
+	padding-top: 16px;
+	border-top: 1px solid c.$line;
+	font-size: 0.76rem;
+	color: c.$mute;
 }
 
 .back {
-	display: block;
-	text-align: center;
-	margin-top: 16px;
+	margin-top: 10px;
+	padding: 6px 0;
+	border: none;
+	background: none;
 	font-size: 0.78rem;
-	color: t.$text-mute;
+	font-weight: 700;
+	color: c.$mute;
+	cursor: pointer;
+
+	&:hover {
+		color: t.$ink;
+	}
 }

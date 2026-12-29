@@ -1,13 +1,12 @@
 import { useSectionDraft } from "./useSectionDraft";
 import { SaveBar } from "./Field";
 import { RepeatableList } from "./RepeatableList";
-import styles from "./shared.module.scss";
 
 export function ApplyStepsEditor() {
-	const { draft, setDraft, save, saving, success, error } = useSectionDraft("applySteps");
+	const { draft, setDraft, state } = useSectionDraft("applySteps");
 
 	return (
-		<div className={styles.form}>
+		<>
 			<RepeatableList
 				items={draft}
 				onChange={(items) =>
@@ -16,14 +15,14 @@ export function ApplyStepsEditor() {
 					setDraft(items.map((item, i) => ({ ...item, num: i + 1 })))
 				}
 				fields={[
-					{ key: "title", label: "단계 제목" },
+					{ key: "title", label: "단계 제목", placeholder: "예: 온라인 신청서 제출" },
 					{ key: "desc", label: "설명", type: "textarea" },
 				]}
 				emptyItem={() => ({ num: draft.length + 1, title: "", desc: "" })}
 				itemLabel={(item) => `${item.num}단계`}
 				addLabel="단계 추가"
 			/>
-			<SaveBar onSave={save} saving={saving} success={success} error={error} />
-		</div>
+			<SaveBar state={state} />
+		</>
 	);
 }

@@ -1,26 +1,25 @@
 import { useSectionDraft } from "./useSectionDraft";
 import { SaveBar } from "./Field";
 import { RepeatableList } from "./RepeatableList";
-import styles from "./shared.module.scss";
 
 // "참여 여정" 타임라인 단계 편집 폼.
 export function JourneyEditor() {
-	const { draft, setDraft, save, saving, success, error } = useSectionDraft("journey");
+	const { draft, setDraft, state } = useSectionDraft("journey");
 
 	return (
-		<div className={styles.form}>
+		<>
 			<RepeatableList
 				items={draft}
 				onChange={setDraft}
 				fields={[
-					{ key: "title", label: "단계 제목" },
+					{ key: "title", label: "단계 제목", placeholder: "예: 신청 · 접수" },
 					{ key: "desc", label: "설명", type: "textarea" },
 				]}
 				emptyItem={() => ({ title: "", desc: "" })}
-				itemLabel={(item, i) => item.title || `단계 ${i + 1}`}
+				itemLabel={(item, i) => `${i + 1}. ${item.title || "새 단계"}`}
 				addLabel="단계 추가"
 			/>
-			<SaveBar onSave={save} saving={saving} success={success} error={error} />
-		</div>
+			<SaveBar state={state} />
+		</>
 	);
 }

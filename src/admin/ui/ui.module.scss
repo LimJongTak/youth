@@ -1,0 +1,602 @@
+@use "../../styles/tokens" as t;
+@use "./console" as c;
+
+// 관리자 화면 전체가 공유하는 버튼·입력·패널·표·배지 스타일.
+
+// --- 버튼 ----------------------------------------------------------------
+
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	min-height: 38px;
+	padding: 0 14px;
+	border: 1px solid c.$line-strong;
+	border-radius: c.$radius;
+	background: #fff;
+	color: t.$ink;
+	font-family: inherit;
+	font-size: 0.8rem;
+	font-weight: 700;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background-color 0.15s ease, border-color 0.15s ease;
+
+	&:hover:not(:disabled) {
+		background: c.$bg;
+		border-color: c.$mute;
+	}
+
+	&:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+
+	@include c.focus-ring;
+}
+
+.primary {
+	background: c.$primary;
+	border-color: c.$primary;
+	color: #fff;
+
+	&:hover:not(:disabled) {
+		background: c.$primary-hover;
+		border-color: c.$primary-hover;
+	}
+}
+
+.dangerSolid {
+	background: c.$danger;
+	border-color: c.$danger;
+	color: #fff;
+
+	&:hover:not(:disabled) {
+		background: #a82424;
+		border-color: #a82424;
+	}
+}
+
+.small {
+	min-height: 32px;
+	padding: 0 11px;
+	font-size: 0.74rem;
+}
+
+.iconBtn {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	border: 1px solid transparent;
+	border-radius: c.$radius;
+	background: transparent;
+	color: c.$mute;
+	font-size: 0.82rem;
+	cursor: pointer;
+
+	&:hover:not(:disabled) {
+		background: c.$bg;
+		color: t.$ink;
+	}
+
+	&:disabled {
+		opacity: 0.3;
+		cursor: not-allowed;
+	}
+
+	@include c.focus-ring;
+}
+
+.danger:hover:not(:disabled) {
+	color: c.$danger;
+	background: #fdeeee;
+}
+
+// --- 패널 / 툴바 -----------------------------------------------------------
+
+.panel {
+	@include c.panel;
+}
+
+.panelHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 10px;
+	padding: 14px 18px;
+	border-bottom: 1px solid c.$line;
+
+	h2,
+	h3 {
+		margin: 0;
+		font-size: 0.94rem;
+	}
+
+	p {
+		margin: 2px 0 0;
+		font-size: 0.76rem;
+		line-height: 1.5;
+		color: c.$mute;
+	}
+}
+
+.panelBody {
+	padding: 18px;
+}
+
+.toolbar {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-bottom: 14px;
+}
+
+.spacer {
+	flex: 1;
+}
+
+.search {
+	position: relative;
+	flex: 0 1 260px;
+	min-width: 180px;
+
+	i {
+		position: absolute;
+		left: 12px;
+		top: 50%;
+		transform: translateY(-50%);
+		font-size: 0.78rem;
+		color: c.$mute;
+		pointer-events: none;
+	}
+
+	input {
+		@include c.input;
+		padding-left: 34px;
+	}
+}
+
+// 필터·보기 전환용 붙어 있는 버튼 묶음.
+.segmented {
+	display: inline-flex;
+	max-width: 100%;
+	overflow-x: auto;
+	padding: 3px;
+	gap: 2px;
+	border-radius: c.$radius;
+	background: #e9e6e2;
+}
+
+.segment {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 32px;
+	padding: 0 13px;
+	border: none;
+	border-radius: 6px;
+	background: transparent;
+	color: c.$mute;
+	font-family: inherit;
+	font-size: 0.78rem;
+	font-weight: 700;
+	white-space: nowrap;
+	cursor: pointer;
+
+	@include c.focus-ring;
+
+	&[aria-pressed="true"] {
+		background: #fff;
+		color: t.$ink;
+		box-shadow: 0 1px 2px rgba(47, 45, 44, 0.16);
+	}
+}
+
+// --- 입력 필드 --------------------------------------------------------------
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.stack {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.wide {
+	grid-column: 1 / -1;
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+	font-size: 0.8rem;
+	font-weight: 700;
+	color: t.$text;
+
+	input:not([type="checkbox"], [type="radio"], [type="color"]),
+	select,
+	textarea {
+		@include c.input;
+	}
+
+	textarea {
+		resize: vertical;
+		min-height: 72px;
+		line-height: 1.55;
+	}
+}
+
+.input {
+	@include c.input;
+}
+
+.hint {
+	margin: 0;
+	font-size: 0.74rem;
+	font-weight: 400;
+	line-height: 1.55;
+	color: c.$mute;
+}
+
+.required {
+	color: c.$danger;
+}
+
+.optional {
+	font-weight: 400;
+	color: c.$mute;
+}
+
+.errorText {
+	margin: 0;
+	font-size: 0.78rem;
+	font-weight: 700;
+	line-height: 1.5;
+	color: c.$danger;
+}
+
+.actions {
+	grid-column: 1 / -1;
+	display: flex;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.inputWithButton {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+
+	input {
+		flex: 1;
+	}
+}
+
+// --- 표 (좁은 화면에서는 각 화면 스타일이 카드형으로 바꾼다) ------------------
+
+.table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.82rem;
+
+	th {
+		padding: 10px 14px;
+		border-bottom: 1px solid c.$line;
+		background: #faf9f8;
+		font-size: 0.73rem;
+		font-weight: 700;
+		text-align: left;
+		white-space: nowrap;
+		color: c.$mute;
+	}
+
+	td {
+		padding: 12px 14px;
+		border-bottom: 1px solid c.$line;
+		vertical-align: middle;
+	}
+
+	tbody tr:last-child td {
+		border-bottom: none;
+	}
+
+	tbody tr:hover td {
+		background: #fcfbfa;
+	}
+}
+
+.tableWrap {
+	@include c.panel;
+	overflow: hidden;
+}
+
+.rowActions {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 2px;
+}
+
+@media (max-width: c.$bp-mobile) {
+	.table {
+		&,
+		tbody,
+		tr,
+		td {
+			display: block;
+		}
+
+		thead {
+			display: none;
+		}
+
+		tr {
+			padding: 12px 14px;
+			border-bottom: 1px solid c.$line;
+
+			&:last-child {
+				border-bottom: none;
+			}
+		}
+
+		td {
+			padding: 4px 0;
+			border-bottom: none;
+		}
+
+		tbody tr:hover td {
+			background: transparent;
+		}
+
+		td[data-label]::before {
+			content: attr(data-label);
+			display: inline-block;
+			min-width: 72px;
+			margin-right: 8px;
+			font-size: 0.73rem;
+			color: c.$mute;
+		}
+	}
+}
+
+// --- 배지 / 안내 ------------------------------------------------------------
+
+.badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 3px 9px;
+	border-radius: 6px;
+	background: #eeebe8;
+	color: #55504b;
+	font-size: 0.71rem;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.badgeGreen {
+	background: #e3f3e8;
+	color: #1d6b3a;
+}
+
+.badgeAmber {
+	background: #fdf0d8;
+	color: #855309;
+}
+
+.badgeAccent {
+	background: t.$accent-tint;
+	color: c.$primary-hover;
+}
+
+.notice {
+	display: flex;
+	align-items: flex-start;
+	gap: 9px;
+	margin: 0;
+	padding: 11px 14px;
+	border: 1px solid #f1d9a6;
+	border-radius: c.$radius;
+	background: #fff8e9;
+	color: #6f5110;
+	font-size: 0.78rem;
+	line-height: 1.6;
+
+	i {
+		margin-top: 4px;
+	}
+}
+
+.loading {
+	padding: 40px 16px;
+	text-align: center;
+	font-size: 0.82rem;
+	color: c.$mute;
+
+	i {
+		margin-right: 8px;
+	}
+}
+
+// --- 켜기/끄기 스위치 --------------------------------------------------------
+
+.switchRow {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 12px 14px;
+	border: 1px solid c.$line;
+	border-radius: c.$radius;
+	cursor: pointer;
+
+	input {
+		position: absolute;
+		opacity: 0;
+		width: 1px;
+		height: 1px;
+	}
+
+	strong {
+		display: block;
+		font-size: 0.82rem;
+	}
+
+	&:focus-within {
+		border-color: t.$accent;
+	}
+}
+
+.switchTrack {
+	flex: 0 0 auto;
+	position: relative;
+	width: 38px;
+	height: 22px;
+	margin-top: 1px;
+	border-radius: 999px;
+	background: #bdb6b0;
+	transition: background-color 0.15s ease;
+
+	&::after {
+		content: "";
+		position: absolute;
+		left: 3px;
+		top: 3px;
+		width: 16px;
+		height: 16px;
+		border-radius: 50%;
+		background: #fff;
+		transition: transform 0.15s ease;
+	}
+}
+
+input:checked + .switchTrack {
+	background: c.$primary;
+
+	&::after {
+		transform: translateX(16px);
+	}
+}
+
+// --- 모달 ------------------------------------------------------------------
+
+.modal {
+	width: min(640px, calc(100vw - 24px));
+	max-height: calc(100dvh - 32px);
+	margin: auto;
+	padding: 0;
+	border: none;
+	border-radius: c.$radius-lg;
+	background: t.$card;
+	color: t.$text;
+	box-shadow: t.$shadow-lg;
+	overflow: hidden;
+
+	&[open] {
+		display: flex;
+		flex-direction: column;
+	}
+
+	&::backdrop {
+		background: rgba(31, 29, 28, 0.5);
+	}
+}
+
+.modalSmall {
+	width: min(420px, calc(100vw - 24px));
+}
+
+.modalHead {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 14px 12px 14px 20px;
+	border-bottom: 1px solid c.$line;
+
+	h2 {
+		margin: 0;
+		font-size: 1rem;
+	}
+}
+
+.modalBody {
+	padding: 20px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.confirmMessage {
+	margin: 0 0 20px;
+	font-size: 0.84rem;
+	white-space: pre-line;
+	color: t.$text;
+}
+
+// --- 토스트 -----------------------------------------------------------------
+
+.toasts {
+	position: fixed;
+	inset: auto 0 88px;
+	width: fit-content;
+	max-width: calc(100vw - 24px);
+	margin: 0 auto;
+	padding: 0;
+	border: none;
+	background: transparent;
+	overflow: visible;
+}
+
+.toast {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	padding: 12px 18px;
+	border-radius: c.$radius;
+	background: c.$sidebar;
+	color: #fff;
+	font-size: 0.82rem;
+	font-weight: 600;
+	line-height: 1.5;
+	box-shadow: t.$shadow-lg;
+
+	i {
+		color: #7fd19b;
+	}
+}
+
+.toastError {
+	background: #8f1f1f;
+
+	i {
+		color: #ffc9c9;
+	}
+}
+
+@media (max-width: c.$bp-narrow) {
+	.grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.search {
+		flex: 1 1 100%;
+	}
+
+	.modalBody {
+		padding: 16px;
+	}
+}
